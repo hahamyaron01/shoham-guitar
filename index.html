@@ -239,7 +239,51 @@ input[type=range]{width:100%;accent-color:var(--red);height:36px;margin:8px 0}
 .sec h3{font-size:20px;margin-bottom:8px}
 </style>
 <section class="view" id="v-metro" hidden>
-  <h2>קצב: מטרונום, פריטה וג'אם</h2>
+  <h2>קצב</h2>
+  <div class="chips" id="mSeg" style="margin-bottom:14px"><button class="chip" data-mseg="rhy">שיעורי פריטה</button><button class="chip" data-mseg="met">מטרונום</button><button class="chip" data-mseg="jam">ג'אם</button></div>
+  <style>
+  .rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+  .rcard{display:grid;gap:4px;text-align:start;background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .rcard.on{border-color:var(--amb);background:#1f1709}
+  .rmini{font-size:18px;letter-spacing:2px;color:var(--amb);text-align:start}
+  .rles h3{font-size:24px}
+  .pat div.acc b{color:var(--red)}
+  .rbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+  .rlive{min-height:34px;text-align:center;font:400 24px "Secular One",sans-serif;margin:10px 0 4px}
+  .rlive.ok,.rscore.ok{color:var(--grn)}.rlive.near,.rscore.near{color:var(--amb)}.rlive.far,.rscore.far{color:var(--red)}
+  .tl{position:relative;height:44px;background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden;direction:ltr}
+  .tl .z1{position:absolute;inset:0 calc(50% - 26%) 0 calc(50% - 26%);background:#2a1d05}
+  .tl .z0{position:absolute;inset:0 calc(50% - 13%) 0 calc(50% - 13%);background:#12301f}
+  .tl .c{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--grn)}
+  .tl i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;animation:fade 3s forwards}
+  .tl i.ok{background:var(--grn)}.tl i.near{background:var(--amb)}.tl i.far{background:var(--red)}
+  @keyframes fade{to{opacity:.15}}
+  .tll{display:flex;justify-content:space-between;direction:ltr;font-size:12px;color:var(--mute);margin-top:2px}
+  .rscore{font:400 56px/1 "Secular One",sans-serif;text-align:center;margin-top:12px}
+  </style>
+  <div id="segRhy">
+    <p class="lead">פריטה אחת בכל פעם: שומעים איך היא נשמעת, מנגנים יחד עם הסימון, ואז בדיקה במיקרופון – כמה הקצב מדויק.</p>
+    <div class="rlist" id="rList"></div>
+    <div class="card rles" id="rLes">
+      <h3 id="rName"></h3><p class="tip" id="rTip" style="margin:4px 0 0"></p>
+      <div class="pat" id="rPat"></div>
+      <div class="bpmrow"><button data-rbpm="-5">−5</button><button data-rbpm="-1">−1</button><div class="bpm"><b id="rBpm">60</b><span>BPM</span></div><button data-rbpm="1">+1</button><button data-rbpm="5">+5</button></div>
+      <div class="rbtns"><button class="ghost" id="rDemo">שמע דוגמה</button><button class="ghost" id="rAlong">נגן יחד</button></div>
+      <button class="big" id="rTest">בדיקת קצב במיקרופון</button>
+      <div class="rlive" id="rLive"></div><div class="tip" id="rLive2" style="text-align:center"></div>
+      <div class="tl" dir="ltr"><div class="z1"></div><div class="z0"></div><div class="c"></div><div id="rDots"></div></div>
+      <div class="tll" dir="ltr"><span>מוקדם</span><span>בדיוק</span><span>מאוחר</span></div>
+      <div id="rRes"></div>
+      <details class="tip" style="margin-top:12px"><summary>הגדרות מיקרופון וכיול</summary>
+        <p>המיקרופון שומע מתי פרטת, לא לאיזה כיוון, ולכן מודדים רק את התזמון. עם מגבר – טלפון קרוב לרמקול. בלי מגבר – קרוב לגיטרה עם "רגישות גבוהה".</p>
+        <label class="sw"><input type="checkbox" id="rSens"> רגישות גבוהה (חשמלית בלי מגבר)</label>
+        <label class="sw"><input type="checkbox" id="rClk"> קליק גם בזמן הבדיקה (רק עם אוזניות)</label>
+        <p id="rLat"></p><button class="ghost" id="rCal">כיול השהיה (חצי דקה)</button>
+        <p>בכיול: אחרי 4 קליקי הכנה, פורטים על מיתרים מושתקים בדיוק עם כל אחד מ-8 הקליקים.</p>
+      </details>
+    </div>
+  </div>
+  <div id="segMet">
   <p class="lead">מתחילים לאט עד שזה יוצא נקי, ורק אז מעלים 5 BPM. ↓ פריטה למטה, ↑ למעלה, · היד ממשיכה לזוז בלי לפרוט.</p>
   <div class="card">
     <div class="bpmrow">
@@ -254,6 +298,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:36px;margin:8px 0}
   <div class="sec"><h3>משקל</h3><div class="chips" id="mBeats"></div></div>
   <div class="sec" id="mPatSec"><h3>דפוס פריטה</h3><div class="chips" id="mPats"></div><div class="pat" id="mPat"></div>
     <label class="sw"><input type="checkbox" id="mSub"> קליק גם על כל "ו" (שמיניות)</label></div>
+  </div>
 
   <style>
   .jam{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;background:#000;border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
@@ -402,7 +447,7 @@ nav .led{width:6px;height:6px}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const KEY='shoham-guitar-v1', VER='1.9';
+const KEY='shoham-guitar-v1', VER='2.0';
 let S={done:{},log:{},hist:{},tone:'clean'};
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(S,r);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -539,6 +584,7 @@ function renderPath(){
       <div><div class="lbl">אקורדים חדשים – לחיצה פותחת אצבוע וצליל</div><div class="chips">${w.ch.map(k=>`<button class="chip" data-chord="${k}">${esc(CH[k].n)}</button>`).join('')}</div></div>
       <ul class="tasks">${w.ts.map((t,j)=>`<li><label><input type="checkbox" data-task="${i}-${j}"${S.done[i+'-'+j]?' checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>
       <div><div class="lbl">תרגול מעברים</div><div class="chips">${w.pr.map(p=>`<button class="chip" data-pair="${p[0]}|${p[1]}">${esc(CH[p[0]].n)} ⇄ ${esc(CH[p[1]].n)}</button>`).join('')}</div></div>
+      <button class="ghost" data-goles="${['r1','r5','r1','r2','r4','r3','r6','r7'][i]}">שיעור פריטה: ${esc({r1:'רבעים למטה',r2:'שמיניות',r3:'דאון-דאון-אפ',r4:'פריטת המדורה',r5:'רוק – פאלם-מיוט',r6:'רגאיי – סקאנק',r7:'פופ עם הדגשות'}[['r1','r5','r1','r2','r4','r3','r6','r7'][i]])}</button>
       <button class="ghost" data-pat="${w.p}" data-bpm="${w.bpm}">מטרונום: ${esc(PAT[w.p].n)} על ${w.bpm} BPM</button>
     </div></details>`;}).join('');
   stats();
@@ -1274,6 +1320,145 @@ async function importFromUrl(){
 function alertBox(t){$('#sheet').innerHTML=`<div class="hd"><h3 style="font-size:22px">שיתוף שיר</h3><button class="x" data-close aria-label="סגור">×</button></div><p>${esc(t)}</p>`;$('#modal').hidden=false;}
 document.addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareSong();});
 
+/* ---------- מאמן קצב ופריטות ---------- */
+const LES=[
+ {id:'r1',n:'רבעים למטה',p:'D-D-D-D-',bpm:60,ch:'Em',tip:'פריטה אחת למטה על כל פעמה. היד חוזרת למעלה באוויר, בלי לגעת במיתרים.'},
+ {id:'r2',n:'שמיניות',p:'DUDUDUDU',bpm:60,ch:'Em',tip:'למטה על הפעמה, למעלה על ה"ו". היד לא עוצרת לרגע – כמו מטוטלת.'},
+ {id:'r3',n:'דאון-דאון-אפ',p:'D-DUD-DU',bpm:65,ch:'G',tip:'למטה, למטה-למעלה, למטה, למטה-למעלה. היד ממשיכה לזוז גם כשלא פורטים.'},
+ {id:'r4',n:'פריטת המדורה',p:'D-DU-UDU',bpm:60,ch:'C',tip:'הפריטה הכי נפוצה בשירים. בפעמה 3 היד עוברת למטה באוויר בלי לפרוט – זה כל הסוד.'},
+ {id:'r5',n:'רוק – פאלם-מיוט',p:'DDDDDDDD',bpm:80,ch:'E5',mute:1,tip:'כל הפריטות למטה, וצד כף היד הימנית נוגע קלות במיתרים ליד הגשר. עם דיסטורשן זה סאונד של רוק.'},
+ {id:'r6',n:'רגאיי – סקאנק',p:'--D---D-',bpm:70,ch:'Am',chop:1,tip:'פריטה קצרה וחדה על פעמות 2 ו-4, ומיד משתיקים: מרפים את לחץ האצבעות של יד שמאל. כמו בוב מארלי.'},
+ {id:'r7',n:'פופ עם הדגשות',p:'DUDUDUDU',acc:[2,6],bpm:75,ch:'D',tip:'כל השמיניות, אבל פעמות 2 ו-4 חזקות יותר. זה מה שנותן "גרוב".'}
+];
+let rCur=LES[0],rBpm=LES[0].bpm,rOn=false,rMode=null,rNext=0,rStep=0,rTimer,rBars=8,rExp=[],rHits=[],rCal=[],rClicks=[];
+let rStream=null,rSrc=null,rNode=null,rPoll=null,rWk=false;
+S.rhy=S.rhy||{};
+const lat=()=>S.lat!=null?S.lat:((ac&&(ac.outputLatency||0)+(ac.baseLatency||0))+.05);
+function renderRhy(){
+  $('#rList').innerHTML=LES.map(L=>{const b=(S.rhy[L.id]||{}).best;return `<button class="rcard${L===rCur?' on':''}" data-les="${L.id}"><b>${esc(L.n)}</b><span class="rmini" dir="ltr">${[...L.p].map(c=>c==='D'?'↓':c==='U'?'↑':'·').join('')}</span><span class="badge${b>=85?'':' no'}">${b!=null?'שיא '+b+'%':'חדש'}</span></button>`;}).join('');
+  $('#rName').textContent=rCur.n;$('#rTip').textContent=rCur.tip;
+  const Lb=['1','ו','2','ו','3','ו','4','ו'];
+  $('#rPat').innerHTML=[...rCur.p].map((c,i)=>`<div class="${c==='U'?'up':c==='-'?'rest':''}${rCur.acc&&rCur.acc.includes(i)?' acc':''}" data-rs="${i}"><small>${Lb[i]}</small><b>${c==='D'?'↓':c==='U'?'↑':'·'}</b></div>`).join('');
+  $('#rBpm').textContent=rBpm;
+  $('#rLat').textContent=S.lat!=null?`השהיה מכוילת: ${Math.round(S.lat*1000)}ms`:'עוד לא כויל – מומלץ לכייל פעם אחת';
+  $('#rSens').checked=!!S.rsens;$('#rClk').checked=!!S.rclk;
+}
+/* צליל גיטרה לפריטה: למטה / למעלה / משותק / קצר */
+function gStrum(c,t,o){
+  A();const idx=c.f.map((f,i)=>f>=0?i:-1).filter(i=>i>=0);let ord=o.up?idx.slice(-4).reverse():idx;const dur=o.mute?.09:o.chop?.12:0;
+  ord.forEach((i,k)=>{const s=ac.createBufferSource();s.buffer=ks(mtof(OPEN[i]+c.f[i]));const g=ac.createGain(),tt=t+k*(o.up?.01:.013),v=(o.up?.13:.2)*(o.acc?1.35:1);
+    g.gain.setValueAtTime(v,tt);if(dur)g.gain.setTargetAtTime(.0001,tt+dur,.015);s.connect(g);g.connect(S.tone==='dist'?distIn:master);s.start(tt);s.stop(tt+(dur?dur+.2:2.4));});
+}
+function rUI(slot){$$('#rPat div').forEach((d,i)=>d.classList.toggle('on',i===slot));}
+function rSched(){
+  const E=30/rBpm,P=rCur.p;
+  while(rOn&&rNext<ac.currentTime+.12){
+    const st=rStep,t=rNext,s=st-8;
+    if(rMode==='cal'){ // 4 קליקים ספירה + 8 קליקים לפריטה, ברבעים
+      if(st%2===0){const n=st/2;if(n<12){click(t,n%4===0?2:1);if(n>=4)rClicks.push(t);at(()=>{$('#rLive').textContent=n<4?`מתכוננים… ${4-n}`:'פרטו על המיתרים המושתקים עם כל קליק';},t);}
+        else{rOn=false;at(()=>rCalDone(),t+.4);break;}}
+    }else if(s<0){if(st%2===0){click(t,st===0?2:1);const n=4-st/2;at(()=>{$('#rLive').textContent=String(n);rUI(-1);},t);}}
+    else{
+      const slot=s%8,bar=Math.floor(s/8);
+      if(rMode==='test'&&bar>=rBars){rOn=false;at(()=>rEval(),t+.25);break;}
+      if(rMode==='demo'&&bar>=2){rOn=false;at(()=>rStop(),t);break;}
+      if(slot%2===0&&(rMode!=='test'||S.rclk))click(t,slot===0?2:rMode==='test'?0:1);
+      const c=P[slot];
+      if(c!=='-'){if(rMode==='demo'){const ch=findChord(rCur.ch);if(ch)gStrum(ch,t,{up:c==='U',mute:rCur.mute,chop:rCur.chop,acc:rCur.acc&&rCur.acc.includes(slot)});}
+        if(rMode==='test')rExp.push(t);}
+      at(()=>{rUI(slot);if(rMode!=='test'&&slot===0)$('#rLive').textContent=rMode==='demo'?'מקשיבים…':`תיבה ${bar+1}`;else if(rMode==='test'&&slot===0)$('#rLive2').textContent=`תיבה ${bar+1} מתוך ${rBars}`;},t);
+    }
+    rNext+=E;rStep++;
+  }
+  if(rOn)rTimer=setTimeout(rSched,25);
+}
+function rBegin(mode){
+  rStop(true,true);if(pOn)pStop();if(mOn)mStop();A();
+  rMode=mode;rOn=true;rStep=0;rExp=[];rHits=[];rCal=[];rClicks=[];rNext=ac.currentTime+.15;
+  $('#rLive2').textContent='';$('#rDots').innerHTML='';
+  ['#rDemo','#rAlong','#rTest'].forEach(q=>$(q).classList.remove('stop'));
+  const btn=mode==='demo'?'#rDemo':mode==='along'?'#rAlong':mode==='test'?'#rTest':null;if(btn){$(btn).classList.add('stop');$(btn).dataset.l=$(btn).dataset.l||$(btn).textContent;$(btn).textContent='עצור';}
+  rSched();
+}
+function rStop(silent,keepMic){
+  clearTimeout(rTimer);rOn=false;rUI(-1);
+  ['#rDemo','#rAlong','#rTest'].forEach(q=>{const b=$(q);if(b&&b.dataset.l){b.textContent=b.dataset.l;}b&&b.classList.remove('stop');});
+  if(!silent)$('#rLive').textContent='';
+  if(!keepMic)rMicOff();rMode=null;
+}
+/* מיקרופון: זיהוי מכת פריטה (onset) */
+const WK=`class O extends AudioWorkletProcessor{constructor(){super();this.a=.002;this.p=0;this.l=-1;this.th=.012;this.port.onmessage=e=>{if(e.data.th)this.th=e.data.th;};}
+process(i){const c=i[0]&&i[0][0];if(!c)return true;let s=0;for(let k=0;k<c.length;k++)s+=c[k]*c[k];const r=Math.sqrt(s/c.length),t=currentTime;
+if(r>this.th&&r>this.a*2.4&&r>this.p*1.25&&t-this.l>.09){this.l=t;this.port.postMessage(t);}this.a=this.a*.97+r*.03;this.p=r;return true;}}registerProcessor('onset',O);`;
+async function rMicOn(){
+  if(rStream)return true;
+  try{rStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  catch(e){$('#rLive').textContent='אין גישה למיקרופון. פותחים את האפליקציה מהכתובת שלה ומאשרים מיקרופון.';return false;}
+  rSrc=ac.createMediaStreamSource(rStream);const th=S.rsens?.004:.012;
+  try{
+    if(!rWk){try{await ac.audioWorklet.addModule('onset-worklet.js');}catch(e1){await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WK],{type:'application/javascript'})));}rWk=true;}
+    rNode=new AudioWorkletNode(ac,'onset');rNode.port.postMessage({th});rNode.port.onmessage=e=>rHit(e.data);
+    const z=ac.createGain();z.gain.value=0;rSrc.connect(rNode);rNode.connect(z);z.connect(ac.destination);
+  }catch(e){window.__rtErr=String(e); // גיבוי לדפדפנים בלי AudioWorklet
+    const an=ac.createAnalyser();an.fftSize=256;rSrc.connect(an);const b=new Float32Array(256);let a=.002,p=0,l=-1;
+    rPoll=setInterval(()=>{an.getFloatTimeDomainData(b);let s=0;for(const v of b)s+=v*v;const r=Math.sqrt(s/b.length),t=ac.currentTime;if(r>th&&r>a*2.4&&r>p*1.25&&t-l>.09){l=t;rHit(t);}a=a*.97+r*.03;p=r;},5);
+  }
+  return true;
+}
+function rMicOff(){clearInterval(rPoll);rPoll=null;try{rNode&&rNode.disconnect();rSrc&&rSrc.disconnect();rStream&&rStream.getTracks().forEach(t=>t.stop());}catch(e){}rStream=rSrc=rNode=null;}
+function rHit(t){
+  if(rMode==='cal'){rCal.push(t);return;}
+  if(rMode!=='test')return;
+  const h=t-lat();rHits.push(h);
+  if(!rExp.length)return;
+  let best=null;rExp.forEach(e=>{if(best==null||Math.abs(h-e)<Math.abs(h-best))best=e;});
+  const d=h-best;if(Math.abs(d)>.2)return;
+  const ms=Math.round(d*1000),ad=Math.abs(ms),cls=ad<=40?'ok':ad<=90?'near':'far';
+  const dot=document.createElement('i');dot.className=cls;dot.style.left=Math.max(2,Math.min(98,50+d/.15*48))+'%';$('#rDots').appendChild(dot);
+  while($('#rDots').children.length>12)$('#rDots').firstChild.remove();
+  $('#rLive').textContent=ad<=40?'מדויק!':ms<0?`מוקדם ${ad}ms`:`מאוחר ${ad}ms`;$('#rLive').className='rlive '+cls;
+}
+function rEval(){
+  rMicOff();const used=new Set(),ds=[];let miss=0;
+  rExp.forEach(e=>{let bi=-1,bd=1;rHits.forEach((h,i)=>{if(used.has(i))return;const d=Math.abs(h-e);if(d<bd){bd=d;bi=i;}});
+    if(bi>=0&&bd<=.12){used.add(bi);ds.push(rHits[bi]-e);}else miss++;});
+  const extra=rHits.length-used.size,n=rExp.length||1;
+  const pts=ds.reduce((a,d)=>a+(Math.abs(d)<=.04?1:Math.abs(d)<=.09?.6:.25),0);
+  const score=Math.max(0,Math.round((pts/n-Math.min(.3,extra*.03))*100));
+  const ok=ds.filter(d=>Math.abs(d)<=.04).length,near=ds.filter(d=>Math.abs(d)>.04&&Math.abs(d)<=.09).length,far=ds.length-ok-near;
+  const avg=ds.length?Math.round(ds.reduce((a,b)=>a+b,0)/ds.length*1000):0;
+  const R=S.rhy[rCur.id]=S.rhy[rCur.id]||{};const rec=R.best==null||score>R.best;if(rec){R.best=score;R.bpm=rBpm;}
+  S.log[today()]=(S.log[today()]||0)+Math.round(rBars*4*60/rBpm);save();
+  const tend=Math.abs(avg)<12?'הקצב שלך מאוזן – לא ממהר ולא מאחר.':avg<0?`בממוצע אתה ממהר ב-${-avg}ms. נסה "להישען אחורה" ולחכות לפעמה.`:`בממוצע אתה מאחר ב-${avg}ms. נסה להתחיל את התנועה מוקדם יותר.`;
+  $('#rRes').innerHTML=`<div class="rscore ${score>=85?'ok':score>=60?'near':'far'}">${score}%</div>
+   <div class="msg" style="font:400 20px 'Secular One',sans-serif;margin:4px 0">${rec?'שיא חדש! ':''}${score>=85?'מעולה – הקצב יציב.':score>=60?'כמעט – עוד כמה סיבובים.':'מאטים קצת ומנסים שוב.'}</div>
+   <div class="tip">מדויק ${ok} · קרוב ${near} · רחוק ${far} · פספוסים ${miss}${extra?` · פריטות מיותרות ${extra}`:''}</div><div class="tip">${tend}</div>
+   ${score>=85?`<button class="ghost" data-rbpm="5" style="margin-top:8px">להעלות ל-${rBpm+5} BPM</button>`:''}`;
+  $('#rLive').textContent='';$('#rLive').className='rlive';renderRhy();stats();
+  ['#rTest'].forEach(q=>{const b=$(q);if(b.dataset.l)b.textContent=b.dataset.l;b.classList.remove('stop');});rMode=null;
+}
+function rCalDone(){
+  rMicOff();const ds=[];
+  rClicks.forEach(c=>{let b=null;rCal.forEach(h=>{const d=h-c;if(d>-.05&&d<.45&&(b==null||Math.abs(d-.12)<Math.abs(b-.12)))b=d;});if(b!=null)ds.push(b);});
+  if(ds.length<5){$('#rLive').textContent=`זוהו רק ${ds.length} פריטות מתוך 8. נסו שוב, קרוב יותר לטלפון או עם "רגישות גבוהה".`;rMode=null;return;}
+  ds.sort((a,b)=>a-b);S.lat=Math.max(0,Math.min(.4,ds[ds.length>>1]));save();$('#rLive').textContent=`כויל! השהיה של ${Math.round(S.lat*1000)}ms תנוכה מהמדידות.`;rMode=null;renderRhy();
+}
+$('#rDemo').addEventListener('click',()=>rMode==='demo'?rStop():rBegin('demo'));
+$('#rAlong').addEventListener('click',()=>rMode==='along'?rStop():rBegin('along'));
+$('#rTest').addEventListener('click',async()=>{if(rMode==='test'){rStop();return;}A();$('#rRes').innerHTML='';if(!await rMicOn())return;rBegin('test');});
+$('#rCal').addEventListener('click',async()=>{A();if(!await rMicOn())return;rBegin('cal');});
+$('#rSens').addEventListener('change',e=>{S.rsens=e.target.checked;save();});
+$('#rClk').addEventListener('change',e=>{S.rclk=e.target.checked;save();});
+document.addEventListener('click',e=>{
+  const l=e.target.closest('[data-les]');if(l){rStop();rCur=LES.find(x=>x.id===l.dataset.les);rBpm=(S.rhy[rCur.id]||{}).bpm||rCur.bpm;$('#rRes').innerHTML='';renderRhy();$('#rLes').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  const b=e.target.closest('[data-rbpm]');if(b){rBpm=Math.max(40,Math.min(160,rBpm+(+b.dataset.rbpm)));$('#rBpm').textContent=rBpm;return;}
+  const gl=e.target.closest('[data-goles]');if(gl){rStop();rCur=LES.find(x=>x.id===gl.dataset.goles);rBpm=(S.rhy[rCur.id]||{}).bpm||rCur.bpm;$('#rRes').innerHTML='';renderRhy();S.mseg='rhy';save();paintSeg();location.hash='metro';return;}
+  const sg=e.target.closest('[data-mseg]');if(sg){S.mseg=sg.dataset.mseg;save();paintSeg();}
+});
+function paintSeg(){const v=S.mseg||'rhy';$$('#mSeg [data-mseg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mseg===v)));$('#segRhy').hidden=v!=='rhy';$('#segMet').hidden=v!=='met';$('#jamSec').hidden=v!=='jam';if(v!=='rhy')rStop();}
+$('#mGo').addEventListener('click',()=>{if(rOn)rStop();},true);
+window.__rt={set:(i,b)=>{rCur=LES[i];rBpm=b;renderRhy();},begin:m=>rBegin(m),exp:()=>rExp,hit:t=>rHit(t),lat:()=>lat(),on:()=>rOn,mode:()=>rMode,now:()=>ac.currentTime,stream:()=>!!rStream,wk:()=>rWk,hits:()=>rHits.length,raw:()=>rHits.slice(0,6)};
+
 /* ---------- גיבוי ---------- */
 $('#bkOut').addEventListener('click',()=>{
   try{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
@@ -1299,7 +1484,7 @@ document.addEventListener('click',e=>{
   if(d.tone){S.tone=d.tone;save();paintTone();return;}
   if(d.cat){cat=d.cat;renderChords();return;}
   if(d.pair){[trA,trB]=d.pair.split('|');if(location.hash==='#trainer')renderTrainer();else location.hash='trainer';return;}
-  if(d.pat){mPat=+d.pat;mBeats=4;setBpm(+d.bpm);if(mOn){mStop();}renderMetro();location.hash='metro';return;}
+  if(d.pat){mPat=+d.pat;mBeats=4;setBpm(+d.bpm);if(mOn){mStop();}renderMetro();S.mseg='met';paintSeg();location.hash='metro';return;}
   if(d.ts){tMode=d.ts==='auto'?'auto':+d.ts;renderStr();return;}
   if(d.ref!==undefined){A();pluck(OPEN[+d.ref],ac.currentTime+.02,.4);return;}
   if(d.bd){setBpm(mBpm+(+d.bd));return;}
@@ -1319,7 +1504,7 @@ document.addEventListener('click',e=>{
   if(d.ab){const ct=ytT();if(d.ab==='x'){abA=abB=null;}else if(ct!=null){if(d.ab==='a'){abA=ct;abB=null;}else if(abA!=null&&ct>abA){abB=ct;}}abInfo();return;}
   if(d.back!==undefined){const ct=ytT();if(ct!=null)try{ytP.seekTo(Math.max(0,ct-5),true);}catch(e){}return;}
   if(d.jamsong!==undefined){const so=getSong(curSong);if(!so)return;const q=chordSeq(so.text,so.tr||0).filter((c,i,a)=>i===0||c!==a[i-1]).slice(0,8);
-    if(q.length)$('#jProg').value=q.join(' ');if(so.bpm)setBpm(so.bpm);location.hash='metro';setTimeout(()=>$('#jamSec').scrollIntoView({behavior:'smooth'}),80);return;}
+    if(q.length)$('#jProg').value=q.join(' ');if(so.bpm)setBpm(so.bpm);S.mseg='jam';paintSeg();location.hash='metro';setTimeout(()=>$('#jamSec').scrollIntoView({behavior:'smooth'}),80);return;}
   if(d.js){jStyle=d.js;renderJamOpts();return;}
   if(d.jb){jBars=+d.jb;renderJamOpts();return;}
 });
@@ -1330,6 +1515,7 @@ function route(){
   let v=location.hash.slice(1);if(!VIEWS.includes(v))v='path';
   if(v==='song'&&!getSong(curSong))v='songs';
   if(v!=='tuner')tStop();
+  if(v!=='metro'&&typeof rStop==='function'&&rOn)rStop();
   if(v!=='song'){scStop();ytKill();if(pOn&&pMode==='song')pStop();}
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   const nv=v==='song'?'songs':v;
@@ -1342,7 +1528,7 @@ function route(){
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
-paintTone();renderChords();renderStr();renderMetro();renderJamOpts();route();
+paintTone();renderChords();renderStr();renderMetro();renderJamOpts();renderRhy();paintSeg();route();
 $('#ver').textContent=VER;
 importFromUrl();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){
