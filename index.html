@@ -401,7 +401,7 @@ nav .led{width:6px;height:6px}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const KEY='shoham-guitar-v1', VER='1.4';
+const KEY='shoham-guitar-v1', VER='1.5';
 let S={done:{},log:{},hist:{},tone:'clean'};
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(S,r);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -808,7 +808,7 @@ function parseSong(text,bpc,rev){
       let bars=null;
       if(t.includes('|'))bars=t.split('|').map(b=>b.trim().split(/\s+/).map(x=>x.replace(/^\(|\)$/g,'')).filter(x=>x&&isChord(x))).filter(b=>b.length).map(cs=>({cs,beats:4}));
       const nx=lines[i+1];
-      if(!bars&&nx!==undefined&&nx.trim()&&!isChordLine(nx)&&!isHead(nx.trim())){out.push({t:'ly',segs:pairLine(l,nx,rev),rtl:HEB.test(nx)});i++;continue;}
+      if(!bars&&nx!==undefined&&nx.trim()&&!isChordLine(nx)&&!isHead(nx.trim())&&!(/\[[^\]\s]+\]/.test(nx)&&inlineLine(nx).some(g=>g.c))){out.push({t:'ly',segs:pairLine(l,nx,rev),rtl:HEB.test(nx),pr:1});i++;continue;}
       if(!bars)bars=t.split(/\s+/).map(x=>x.replace(/^\(|\)$/g,'')).filter(isChord).map(c=>({cs:[c],beats:bpc}));
       out.push({t:'bars',bars,R});continue;
     }
@@ -820,7 +820,7 @@ function parseSong(text,bpc,rev){
 function buildSong(s){
   const n=s.tr||0,bpc=s.bpc||4,seq=[];let k=0,hp=false;
   const html=parseSong(s.text,bpc,!!s.flip).map(b=>{
-    if(b.t==='ly'&&b.rtl&&b.segs.some(g=>g.c))hp=true;
+    if(b.t==='ly'&&b.pr&&b.rtl&&b.segs.some(g=>g.c))hp=true;
     if(b.t==='gap')return '<div class="gap"></div>';
     if(b.t==='h')return `<h4 class="sh4">${esc(b.x)}</h4>`;
     if(b.t==='tx')return `<div class="tx" dir="${b.rtl?'rtl':'ltr'}">${esc(b.x)}</div>`;
@@ -845,7 +845,7 @@ $('#sqf').addEventListener('submit',e=>{
     <a href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${enc(q)}" target="_blank" rel="noopener">Ultimate Guitar</a>
     <a href="https://chordify.net/search/${enc(q)}" target="_blank" rel="noopener">Chordify</a>
     <a href="https://www.youtube.com/results?search_query=${enc(q+' guitar lesson')}" target="_blank" rel="noopener">שיעור ביוטיוב</a></div>
-    <div class="hint"><b>איך מכניסים שיר:</b> ב-Ultimate Guitar מסמנים ומעתיקים. ב-Tab4u ההעתקה חסומה – מצלמים מסך, פותחים בגלריה, לוחצים על אייקון ה-T (חילוץ טקסט), "בחר הכול" ← "העתק". ואז:
+    <div class="hint"><b>איך מכניסים שיר:</b> מצלמים מסך של השיר עם האקורדים (אפשר כמה צילומים לשיר ארוך), לוחצים כאן, ובמסך הבא "קרא שיר מצילום מסך". האפליקציה קוראת את התמונה ומציבה כל אקורד מעל המילה שלו.
     <button class="big" style="margin-top:10px" data-newsong="${esc(q)}">הוסף את "${esc(q)}"</button></div>`;
 });
 function renderSongs(){
@@ -877,6 +877,8 @@ function editSong(id,q,clear){
       <label class="lbl">ליווי<br>${SEL('eS',Object.entries(JST).map(([k,v])=>[k,v.n]),s.style||'pop')}</label>
       <label class="lbl">פעמות לאקורד (בשורות עם מילים)<br>${SEL('eP',[[2,'2 – חצי תיבה'],[4,'4 – תיבה'],[8,'8 – שתי תיבות']],s.bpc||4)}</label>
     </div>
+    <label class="big" style="display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--p2);box-shadow:0 4px 0 #000;border:1px solid var(--line)">קרא שיר מצילום מסך<input type="file" id="eImg" accept="image/*" multiple hidden></label>
+    <div class="tip" id="eOcr" hidden></div>
     <textarea class="inp" id="eT" dir="auto" wrap="off" spellcheck="false" style="white-space:pre;overflow-x:auto;min-height:240px;padding:10px;font:15px/1.5 'Courier New',monospace" placeholder="מדביקים כאן את האקורדים והמילים">${clear?'':esc(s.text||'')}</textarea>
     <div class="lbl" id="eD"></div>
     <details class="tip"><summary>טיפים לכתיבה ידנית</summary>"# בית" – כותרת. "G | D | Am | C" – תיבות (כל תיבה 4 פעמות). "x4" – חזרה. אפשר גם אקורד בתוך המילים: [G]מילה.</details>
@@ -921,7 +923,7 @@ function renderSong(){
   $('#spFlip').hidden=!B.hebPairs;$('#spFlip').setAttribute('aria-pressed',String(!!s.flip));
   $('#spS').style.setProperty('--fs',fsz()+'px');
   $('#spS').innerHTML=B.html||'<div class="empty">אין עדיין תוכן. לוחצים "עריכה" ומדביקים אקורדים.</div>';
-  $('#spL').innerHTML=s.lib&&!s.edited?`<div class="hint lyr"><b>רוצים את המילים?</b> מילים של שירים מוגנים בזכויות יוצרים, ולכן הן לא כלולות. מוסיפים אותן בדקה: מצלמים את השיר ב-Tab4u, פותחים בגלריה, לוחצים על אייקון ה-T ← "בחר הכול" ← "העתק", ואז:<button class="big" data-pastelyr style="margin-top:10px">הדבק מילים ואקורדים</button><span class="tip">הקצב, הסגנון והקאפו של השיר נשמרים.</span></div>`:(s.lib&&s.edited?`<div class="tip" style="margin:6px 0">גרסה ששוהם הדביק. <button class="lnkb" data-restorelib>חזרה לגרסת האפליקציה</button></div>`:'');
+  $('#spL').innerHTML=s.lib&&!s.edited?`<div class="hint lyr"><b>רוצים את המילים?</b> מילים של שירים מוגנים בזכויות יוצרים, ולכן הן לא כלולות. מוסיפים אותן בדקה: מצלמים מסך של השיר עם האקורדים (Tab4u, Ultimate Guitar או כל אתר), ואז:<button class="big" data-pastelyr style="margin-top:10px">הוסף מילים מצילום מסך</button><span class="tip">הקצב, הסגנון והקאפו של השיר נשמרים.</span></div>`:(s.lib&&s.edited?`<div class="tip" style="margin:6px 0">גרסה ששוהם הדביק. <button class="lnkb" data-restorelib>חזרה לגרסת האפליקציה</button></div>`:'');
   $('#spGo').disabled=!B.seq.length;
   renderYT(s);
 }
@@ -1107,6 +1109,65 @@ function jStart(){
 const jOnNow=()=>pOn&&pMode==='jam';
 $('#jGo').addEventListener('click',()=>jOnNow()?pStop():jStart());
 $('#mGo').addEventListener('click',()=>{if(pOn)pStop();},true);
+
+/* ---------- קריאת שיר מתמונה (OCR במכשיר) ---------- */
+const OCR_SRC='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let ocrLib=null,ocrWorker=null;
+function loadOCR(){
+  if(window.Tesseract)return Promise.resolve(true);
+  if(!ocrLib)ocrLib=new Promise(r=>{const sc=document.createElement('script');sc.src=OCR_SRC;sc.onload=()=>r(!!window.Tesseract);sc.onerror=()=>{ocrLib=null;r(false);};document.head.appendChild(sc);});
+  return ocrLib;
+}
+const ocrClean=t=>String(t||'').replace(/[|,;:'"`’“”]/g,'').replace(/rn/g,'m').replace(/^\(|\)$/g,'').trim();
+const ocrIsChord=t=>{const c=ocrClean(t);return !!c&&isChord(c);};
+const ocrIsRep=t=>/^[x×]\d+$|^\d+[x×]$/i.test(String(t).trim());
+const wx=w=>(w.bbox.x0+w.bbox.x1)/2;
+function ocrToText(data){
+  const lines=(data.lines||[]).map(l=>({words:(l.words||[]).filter(w=>String(w.text).trim()),y:l.bbox.y0,h:l.bbox.y1-l.bbox.y0})).filter(l=>l.words.length);
+  const hebDoc=lines.filter(l=>l.words.some(w=>HEB.test(w.text))).length>lines.length*.3;
+  const kind=l=>{const ws=l.words.filter(w=>!ocrIsRep(w.text)&&!/^[|:]+$/.test(w.text));return ws.length&&ws.every(w=>ocrIsChord(w.text))?'c':'t';};
+  const ord=(ws,rtl)=>[...ws].sort((a,b)=>rtl?wx(b)-wx(a):wx(a)-wx(b));
+  const out=[];
+  for(let i=0;i<lines.length;i++){
+    const L=lines[i],k=kind(L);
+    if(k==='c'){
+      const N=lines[i+1];
+      if(N&&kind(N)==='t'&&N.y-L.y<L.h*3.2){
+        const rtl=N.words.some(w=>HEB.test(w.text)),tw=ord(N.words,rtl),att=tw.map(()=>[]);
+        ord(L.words,false).forEach(cw=>{if(ocrIsRep(cw.text)||!ocrIsChord(cw.text))return;const cx=wx(cw);
+          let best=0,bd=1e9;tw.forEach((w,j)=>{const d=cx>=w.bbox.x0&&cx<=w.bbox.x1?0:Math.min(Math.abs(cx-w.bbox.x0),Math.abs(cx-w.bbox.x1));if(d<bd){bd=d;best=j;}});
+          att[best].push(ocrClean(cw.text));});
+        if(rtl)att.forEach(a=>a.reverse());
+        out.push(tw.map((w,j)=>att[j].map(c=>'['+c+']').join('')+w.text).join(' '));i++;continue;
+      }
+      out.push(ord(L.words,hebDoc).map(w=>ocrIsRep(w.text)?w.text.toLowerCase().replace('×','x'):ocrClean(w.text)).join(' '));continue;
+    }
+    const rtl=L.words.some(w=>HEB.test(w.text)),ws=ord(L.words,rtl);
+    const lab=ws.findIndex(w=>/:$/.test(w.text));
+    if(lab>=0&&ws.slice(lab+1).length&&ws.slice(lab+1).every(w=>ocrIsChord(w.text)||ocrIsRep(w.text))){
+      out.push('# '+ws.slice(0,lab+1).map(w=>w.text).join(' ').replace(/:$/,''));
+      out.push(ord(ws.slice(lab+1),hebDoc).map(w=>ocrIsRep(w.text)?w.text.toLowerCase():ocrClean(w.text)).join(' '));continue;
+    }
+    if(ws.length<=3&&/:$/.test(ws[ws.length-1].text)){out.push('# '+ws.map(w=>w.text).join(' ').replace(/:$/,''));continue;}
+    out.push(ws.map(w=>w.text).join(' '));
+  }
+  return out.join('\n').replace(/\n{3,}/g,'\n\n');
+}
+async function ocrFiles(files){
+  const st=$('#eOcr'),ta=$('#eT');if(!files.length||!st)return;
+  st.hidden=false;st.textContent='מוריד את מנוע הזיהוי (רק בפעם הראשונה, כמה MB)…';
+  if(!await loadOCR()){st.textContent='לא הצלחתי להוריד את מנוע הזיהוי. צריך חיבור לאינטרנט, ולפתוח את האפליקציה מהכתובת שלה ולא מתוך Claude.';return;}
+  try{
+    let cur=0;
+    if(!ocrWorker)ocrWorker=await Tesseract.createWorker(['heb','eng'],1,{logger:m=>{if(m.status==='recognizing text')st.textContent=`קורא תמונה ${cur+1} מתוך ${files.length}: ${Math.round((m.progress||0)*100)}%`;else if(/load/.test(m.status||''))st.textContent='טוען שפות: עברית ואנגלית…';}});
+    const parts=[];
+    for(cur=0;cur<files.length;cur++){const {data}=await ocrWorker.recognize(files[cur]);parts.push(ocrToText(data));}
+    const txt=parts.join('\n\n');
+    ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n':'')+txt;ta.dispatchEvent(new Event('input'));
+    st.textContent='מוכן. עברו על הטקסט ותקנו אקורד שנקרא לא נכון (למשל Arn במקום Am), ואז שמרו.';
+  }catch(err){st.textContent='הזיהוי נכשל: '+(err&&err.message?err.message:err);}
+}
+document.addEventListener('change',e=>{if(e.target.id==='eImg'){ocrFiles([...e.target.files]);e.target.value='';}});
 
 /* ---------- גיבוי ---------- */
 $('#bkOut').addEventListener('click',()=>{
