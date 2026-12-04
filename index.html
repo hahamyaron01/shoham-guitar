@@ -28,6 +28,7 @@ button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 [hidden]{display:none!important}
+html,body{overflow-x:hidden}main,.view,.sbody{max-width:100%}.ly,.tx{overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -401,7 +402,7 @@ nav .led{width:6px;height:6px}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const KEY='shoham-guitar-v1', VER='1.7';
+const KEY='shoham-guitar-v1', VER='1.8';
 let S={done:{},log:{},hist:{},tone:'clean'};
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(S,r);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -1291,7 +1292,10 @@ function route(){
 addEventListener('hashchange',route);
 paintTone();renderChords();renderStr();renderMetro();renderJamOpts();route();
 $('#ver').textContent=VER;
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload();}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update();});}).catch(()=>{});}}catch(e){}
 }
 </script>
 </body>
