@@ -401,7 +401,7 @@ nav .led{width:6px;height:6px}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const KEY='shoham-guitar-v1', VER='1.6';
+const KEY='shoham-guitar-v1', VER='1.7';
 let S={done:{},log:{},hist:{},tone:'clean'};
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(S,r);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -730,7 +730,7 @@ function known(){
 }
 
 /* ---------- שירים ---------- */
-const HEB=/[֐-׿]/;
+const HEB=/[֐-׿יִ-ﭏ]/;
 const LIB=[
  {id:'L-tlb',lang:'en',name:'Three Little Birds',artist:'Bob Marley',bpm:74,bpc:4,style:'reggae',
   text:"# פזמון\nA | A | D | A\nA | A | D | A\n# בית\nA | E | A | D\nA | E | D | A\n# פזמון\nA | A | D | A\nA | A | D | A"},
@@ -744,11 +744,11 @@ const LIB=[
   text:"# גרסה קלה – המקור: Bm E7 G F#m7. קאפו 7 = הסולם המקורי (לא חובה)\n# פתיחה\nEm | A7 | C | Bm7 x2\n# פזמון\nEm | A7 | C | Bm7 x4\n# גשר\nEm | Am | Em | Am\nEm | Em | Em | Em"},
  {id:'L-knock',lang:'en',name:"Knockin' on Heaven's Door",artist:'Bob Dylan',bpm:69,bpc:4,style:'ballad',
   text:"# בית\nG | D | Am | Am\nG | D | C | C\n# פזמון\nG | D | Am | Am\nG | D | C | C"},
- {id:'L-zombie',lang:'en',name:'Zombie',artist:'The Cranberries',bpm:84,bpc:4,style:'rock',
+ {id:'L-zombie',lang:'en',name:'Zombie',artist:'The Cranberries',bpm:84,bpc:4,style:'rock',cpl:2,intro:'Em | C | G | D',
   text:"# כל השיר – אותו רצף חוזר\nEm | C | G | D x4\n# טיפ\nבחשמלית עם דיסטורשן זה עובד מצוין גם כפאוור-קורדים: E5 C5 G5 D5"},
  {id:'L-blvd',lang:'en',name:'Boulevard of Broken Dreams',artist:'Green Day',bpm:84,bpc:4,style:'rock',
   text:"# בית\nEm | G | D | A x4\n# פזמון\nC | G | D | Em x3\nC | G | D | D"},
- {id:'L-alabama',lang:'en',name:'Sweet Home Alabama',artist:'Lynyrd Skynyrd',bpm:98,bpc:4,style:'rock',
+ {id:'L-alabama',lang:'en',name:'Sweet Home Alabama',artist:'Lynyrd Skynyrd',bpm:98,bpc:4,style:'rock',cpl:3,intro:'D | C | G | G',
   text:"# כל השיר – אותו רצף חוזר\nD | C | G | G x4"},
  {id:'L-standby',lang:'en',name:'Stand By Me',artist:'Ben E. King',bpm:118,bpc:4,style:'pop',
   text:"# בית ופזמון\nG | G | Em | Em\nC | D | G | G"},
@@ -792,7 +792,7 @@ function syncLib(){
   S.songs=S.songs.filter(x=>!(x.demo&&!x.edited));
   LIB.forEach(L=>{if(S.hide.includes(L.id))return;const ex=getSong(L.id);
     if(!ex)S.songs.push(Object.assign({tr:0,yt:'',capo:0},L,{lib:1}));
-    else if(!ex.edited){const keep={tr:ex.tr,yt:ex.yt,flip:ex.flip,lyr:ex.lyr,view:ex.view};Object.assign(ex,L,{lib:1},keep);}});
+    else if(!ex.edited){const keep={tr:ex.tr,yt:ex.yt,flip:ex.flip,lyr:ex.lyr,view:ex.view,csrc:ex.csrc};Object.assign(ex,L,{lib:1},keep);}});
 }
 if(!S.mig15&&Array.isArray(S.songs)){S.songs.forEach(x=>{const L=LIB.find(l=>l.id===x.id);if(x.lib&&x.edited&&!x.lyr&&L&&x.text!==L.text){x.lyr=cleanPaste(x.text,L.lang);x.edited=0;x.view='lyr';}});S.mig15=1;}
 syncLib();save();
@@ -816,7 +816,7 @@ function inlineLine(l){
   l.replace(/\[([^\]\s]+)\]/g,(mm,c,i)=>{if(!isChord(c))return mm;const x=l.slice(last,i);if(x||cur)segs.push({c:cur,x});cur=c;last=i+mm.length;return mm;});
   segs.push({c:cur,x:l.slice(last)});return segs;
 }
-const isHead=t=>t.startsWith('#')||(/^\[[^\]]+\]$/.test(t)&&!isChord(t.slice(1,-1)))||/^(בית|פזמון|מעבר|פתיחה|סיום|גשר|Verse|Chorus|Intro|Outro|Bridge|Pre-?Chorus)[^a-z]*\d*\s*:?\s*$/i.test(t);
+const isHead=t=>t.startsWith('#')||(/^\[[^\]]+\]$/.test(t)&&!isChord(t.slice(1,-1)))||/^(בית|פזמון|מעבר|פתיחה|סיום|גשר|Verse|Chorus|Intro|Outro|Bridge|Ending|Interlude|Solo|Instrumental|Pre-?Chorus)[^a-z]*\d*\s*:?\s*$/i.test(t);
 function parseSong(text,bpc,rev){
   const lines=String(text||'').replace(BIDI,'').replace(/\u00A0/g,' ').replace(/\r/g,'').split('\n'),out=[];
   for(let i=0;i<lines.length;i++){
@@ -838,9 +838,27 @@ function parseSong(text,bpc,rev){
   return out;
 }
 const sView=s=>s.lyr&&s.view!=='chart'?'lyr':'chart';
+const isJunk=t=>{const w=t.split(/\s+/).filter(Boolean);if(!w.length)return true;const bad=w.filter(x=>/(.)\1\1/i.test(x)||!/[a-zA-Z֐-׿יִ-ﭏ]{2,}/.test(x)).length;return bad/w.length>.5;};
+function lyricOnly(text,lang){
+  const out=[];cleanPaste(text,lang).split('\n').forEach(l=>{const t=l.trim();
+    if(!t){if(out.length&&out[out.length-1]!=='')out.push('');return;}
+    if(isHead(t)){out.push('# '+t.replace(/^#+\s*/,'').replace(/^\[|\]$/g,'').replace(/:$/,''));return;}
+    if(isChordLine(t)||isJunk(t))return;
+    out.push(t.replace(/\[[^\]]*\]/g,'').replace(/\b(It|That|What|He|She|There|Here|Who|Let|Where|Everything) 5\b/g,"$1's"));});
+  while(out.length&&(out[out.length-1]===''||out[out.length-1].startsWith('#')))out.pop();
+  return out;
+}
+function genLyr(s){
+  const chart=buildSong(Object.assign({},s,{tr:0}),'chart').seq.map(x=>x.c);if(!chart.length)return s.lyr;
+  const k=s.cpl||2;let p=0;
+  const body=lyricOnly(s.lyr,s.lang).map(l=>{if(!l||l.startsWith('#'))return l;
+    const w=l.split(/\s+/),at={};for(let j=0;j<k;j++){const ix=Math.min(w.length-1,Math.floor(j*w.length/k));(at[ix]=at[ix]||[]).push(chart[p++%chart.length]);}
+    return w.map((x,ix)=>(at[ix]||[]).map(c=>'['+c+']').join('')+x).join(' ');});
+  return (s.intro?'# פתיחה\n'+s.intro+'\n\n':'')+body.join('\n');
+}
 function buildSong(s,mode){
   const n=s.tr||0,bpc=s.bpc||4,seq=[];let k=0,hp=false;
-  const html=parseSong(mode==='lyr'?s.lyr:s.text,bpc,!!s.flip).map(b=>{
+  const html=parseSong(mode==='lyr'?(s.lib&&s.csrc!=='paste'?genLyr(s):s.lyr):s.text,bpc,!!s.flip).map(b=>{
     if(b.t==='ly'&&b.pr&&b.rtl&&b.segs.some(g=>g.c))hp=true;
     if(b.t==='gap')return '<div class="gap"></div>';
     if(b.t==='h')return `<h4 class="sh4">${esc(b.x)}</h4>`;
@@ -952,8 +970,8 @@ function renderSong(){
   $('#spFlip').hidden=!B.hebPairs;$('#spFlip').setAttribute('aria-pressed',String(!!s.flip));
   $('#spS').style.setProperty('--fs',fsz()+'px');
   $('#spS').innerHTML=B.html||'<div class="empty">אין עדיין תוכן. לוחצים "עריכה" ומדביקים אקורדים.</div>';
-  $('#spL').innerHTML=s.lyr?`<div class="chips" style="margin:4px 0 10px"><button class="chip" data-view="lyr" aria-pressed="${v==='lyr'}">מילים ואקורדים</button><button class="chip" data-view="chart" aria-pressed="${v==='chart'}">טבלת תיבות</button><button class="chip" data-pastelyr>החלף מילים</button><button class="chip" data-dellyr>מחק מילים</button></div>${v==='lyr'&&s.lib?'<div class="tip" style="margin:-4px 0 10px">בזמן "נגן איתי" אורך כל אקורד נלקח מטבלת התיבות של השיר, כך שהליווי מסונכרן.</div>':''}`
-   :s.lib&&!s.edited?`<div class="hint lyr"><b>רוצים את המילים?</b> מילים של שירים מוגנים בזכויות יוצרים, ולכן הן לא כלולות. מוסיפים אותן בדקה: מצלמים מסך של השיר עם האקורדים (Tab4u, Ultimate Guitar או כל אתר), ואז:<button class="big" data-pastelyr style="margin-top:10px">הוסף מילים מצילום מסך</button><span class="tip">טבלת האקורדים של השיר נשמרת וממשיכה לקבוע את הקצב.</span></div>`
+  $('#spL').innerHTML=s.lyr?`<div class="chips" style="margin:4px 0 10px"><button class="chip" data-view="lyr" aria-pressed="${v==='lyr'}">מילים ואקורדים</button><button class="chip" data-view="chart" aria-pressed="${v==='chart'}">טבלת תיבות</button><button class="chip" data-pastelyr>החלף מילים</button><button class="chip" data-dellyr>מחק מילים</button></div>${s.lib&&v==='lyr'?`<div class="chips" style="margin:-2px 0 10px"><span class="lbl" style="align-self:center;margin:0">אקורדים:</span><button class="chip" data-csrc="chart" aria-pressed="${s.csrc!=='paste'}">מהטבלה של האפליקציה</button><button class="chip" data-csrc="paste" aria-pressed="${s.csrc==='paste'}">כמו בצילום</button></div>`:''}${v==='lyr'&&s.lib?'<div class="tip" style="margin:-4px 0 10px">בזמן "נגן איתי" אורך כל אקורד נלקח מטבלת התיבות של השיר, כך שהליווי מסונכרן.</div>':''}`
+   :s.lib&&!s.edited?`<div class="hint lyr"><b>רוצים את המילים?</b> מילים של שירים מוגנים בזכויות יוצרים, ולכן הן לא כלולות. מוסיפים אותן בדקה: מצלמים מסך של השיר עם האקורדים (Tab4u, Ultimate Guitar או כל אתר), ואז:<button class="big" data-pastelyr style="margin-top:10px">הוסף מילים מצילום מסך</button><span class="tip">מספיק שהמילים ייקראו נכון: האפליקציה מציבה את האקורדים לבד לפי טבלת השיר, והליווי מסונכרן.</span></div>`
    :(s.lib&&s.edited?`<div class="tip" style="margin:6px 0">גרסה ששוהם ערך. <button class="lnkb" data-restorelib>חזרה לגרסת האפליקציה</button></div>`:'');
   $('#spGo').disabled=!B.seq.length;
   renderYT(s);
@@ -975,6 +993,7 @@ $('#spGo').addEventListener('click',()=>pOn&&pMode==='song'?pStop():songPlay());
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-pastelyr]')){if(curSong)editSong(curSong,null,true);return;}
   if(e.target.closest('[data-restorelib]')){const s=getSong(curSong);if(s){s.edited=0;delete s.flip;syncLib();save();renderSong();}return;}
+  const cb=e.target.closest('[data-csrc]');if(cb){const s=getSong(curSong);if(s){if(pOn)pStop();s.csrc=cb.dataset.csrc;save();renderSong();}return;}
   const vb=e.target.closest('[data-view]');if(vb){const s=getSong(curSong);if(s){if(pOn)pStop();s.view=vb.dataset.view;save();renderSong();}return;}
   const dl=e.target.closest('[data-dellyr]');if(dl){if(Date.now()-delT>4000){delT=Date.now();dl.textContent='בטוח? לחיצה נוספת';return;}const s=getSong(curSong);if(s){delete s.lyr;s.view='chart';save();renderSong();}}
 });
