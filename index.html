@@ -395,7 +395,7 @@ nav .led{width:6px;height:6px}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const KEY='shoham-guitar-v1', VER='1.2';
+const KEY='shoham-guitar-v1', VER='1.3';
 let S={done:{},log:{},hist:{},tone:'clean'};
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(S,r);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -435,6 +435,7 @@ add('Dsus2','Dsus2','רה sus2','xx0230','xx0130','color','D בלי האצבע �
 add('Dsus4','Dsus4','רה sus4','xx0233','xx0134','color','D עם זרת על פרט 3. מחליפים D↔Dsus4 לקישוט.');
 add('Asus4','Asus4','לה sus4','x02230','x01230','color','A עם אצבע על פרט 3 במיתר 2.');
 add('A7sus4','A7sus4','לה 7sus4','x02030','x02030','color','A פתוח עם שתי אצבעות. הצליל של Wonderwall.');
+add('Bm7','Bm7','סי מינור 7 – פתוח','x20202','x10203','seven','Bm7 בלי ברה: שלוש אצבעות בפרט 2 ושני מיתרים פתוחים. לא מנגנים את מיתר 6.');
 add('Fmaj7','Fmaj7','פה מז׳ור 7','xx3210','xx3210','color','הכנה טבעית ל-F. מנגנים 4 מיתרים.');
 add('Fe','F קל','פה – גרסה קלה','xx3211','xx3211','barre','אצבע 1 שוכבת על שני המיתרים הדקים. השלב שלפני ברה מלא.',{f:1,a:4,z:5});
 add('F','F','פה – ברה מלא','133211','134211','barre','אצבע 1 שוכבת על כל המיתרים בפרט 1, צמוד לפרט. האגודל מאחורי הצוואר. בהתחלה זה קשה לכולם – זה נורמלי.',{f:1,a:0,z:5});
@@ -731,6 +732,10 @@ const LIB=[
   text:"# כל השיר – אותו רצף חוזר\nA | D | E | D x4"},
  {id:'L-nwnc',lang:'en',name:'No Woman, No Cry',artist:'Bob Marley',bpm:78,bpc:4,style:'reggae',
   text:"# פזמון\nC | G | Am | F\nC | G | Am | F\n# בית\nC | G | Am | F\nC | F | C | G\n# טיפ\nF קשה? מנגנים F קל (שבוע 7 במסלול)."},
+ {id:'L-jahone',lang:'he',name:'Jah Is One',artist:'מוש בן ארי ושוטי הנבואה',bpm:80,bpc:4,style:'reggae',capo:4,
+  text:"# גרסה קלה: קאפו בפרט 4 – נשמע בדיוק כמו המקור (Abm ו-F#)\n# פזמון\nEm | D\nEm | D | Em\nD | Em | D\n# בית\nD | Em x4\n# מעבר\nD | D | Em | Em x4\n# סיום\nEm | D x8"},
+ {id:'L-jamming',lang:'en',name:'Jamming',artist:'Bob Marley',bpm:120,bpc:4,style:'reggae',
+  text:"# גרסה קלה – המקור: Bm E7 G F#m7. קאפו 7 = הסולם המקורי (לא חובה)\n# פתיחה\nEm | A7 | C | Bm7 x2\n# פזמון\nEm | A7 | C | Bm7 x4\n# גשר\nEm | Am | Em | Am\nEm | Em | Em | Em"},
  {id:'L-knock',lang:'en',name:"Knockin' on Heaven's Door",artist:'Bob Dylan',bpm:69,bpc:4,style:'ballad',
   text:"# בית\nG | D | Am | Am\nG | D | C | C\n# פזמון\nG | D | Am | Am\nG | D | C | C"},
  {id:'L-zombie',lang:'en',name:'Zombie',artist:'The Cranberries',bpm:84,bpc:4,style:'rock',
