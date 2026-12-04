@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0c0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>הגיטרה של שוהם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* VOICE: רוקיסטי, ישיר, מעודד – מורה נגינה בחדר חזרות
+   IDEA: מגבר גיטרה ולוח פדלים – לוחית שם, נוריות, מתגי רגל
+   PICTURE: דיאגרמות אקורד גדולות, פס נוריות של טיונר-פדל, מטרונום עם נורית לכל פעמה
+   COLOUR/TYPE: שחור טולקס, אדום מגבר, ענבר של מנורות, ירוק "מכוון"; Secular One לכותרות, Rubik לטקסט
+   LAYOUT: עמודה אחת לנייד, ניווט תחתון כמו לוח פדלים, תוכן עד 760px */
+:root{color-scheme:dark;--bg:#0d0c0b;--p1:#181614;--p2:#221f1c;--line:#36312c;--ink:#f4efe8;--mute:#a89f94;--red:#e3322b;--amb:#ffb020;--grn:#3ddc84}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:#141210 repeating-linear-gradient(45deg,#ffffff06 0 2px,transparent 2px 6px);border-bottom:3px solid var(--red);padding:10px max(4vw,14px)}
+.top .in{max-width:760px;margin:auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.plate{display:flex;align-items:center;gap:10px}
+.plate .logo{width:38px;height:38px;flex:none}
+.plate h1{font-size:24px;letter-spacing:.5px}
+.plate h1 em{font-style:normal;color:var(--red)}
+.streak{display:flex;align-items:center;gap:6px;background:#000;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;white-space:nowrap}
+.led{width:9px;height:9px;border-radius:50%;background:#3a2a10;flex:none}
+.led.on{background:var(--amb);box-shadow:0 0 8px var(--amb)}
+main{max-width:760px;margin:auto;padding:18px max(4vw,14px) calc(100px + env(safe-area-inset-bottom))}
+.view h2{font-size:32px;margin:4px 0 6px}
+.lead{color:var(--mute);margin:0 0 16px}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:16px}
+.big{display:block;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--red);color:#fff;font-family:"Secular One",Rubik,sans-serif;font-size:20px;box-shadow:0 4px 0 #8f1813;transition:transform .08s}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1813}
+.big.stop{background:#2b2724;box-shadow:0 4px 0 #000}
+.big:disabled{opacity:.5}
+.ghost{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--p2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--p2);font-weight:500}
+.chip[aria-pressed=true]{background:var(--amb);color:#1a1205;border-color:var(--amb)}
+.dg{width:100%;height:auto;display:block}
+.dg .str{stroke:#cfc6ba}.dg .fr{stroke:#6b625a}.dg .nut{stroke:#f4efe8}
+.dg .dot{fill:var(--amb)}.dg .dt{fill:#1a1205;font:700 10px Rubik,sans-serif}
+.dg .mk{fill:none;stroke:#cfc6ba;stroke-width:1.5}.dg .xx{fill:var(--red);font:700 12px Rubik,sans-serif}
+.dg .lb{fill:var(--mute);font:500 9px Rubik,sans-serif}
+</style>
+<header class="top"><div class="in">
+  <div class="plate">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L35 12 L31 33 L20 38 L9 33 L5 12Z" fill="#e3322b"/><path d="M20 9 L29 14 L26.5 30 L20 33 L13.5 30 L11 14Z" fill="#141210"/><circle cx="20" cy="21" r="4" fill="#ffb020"/></svg>
+    <h1>הגיטרה של <em>שוהם</em></h1>
+  </div>
+  <div class="streak" title="ימי אימון ברצף"><span class="led" id="hLed"></span><span id="hStreak">0</span> ימים</div>
+</div></header>
+
+<main>
+
+<style>
+.hero{display:grid;gap:14px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:#000;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font:400 30px/1 "Secular One",sans-serif;color:var(--amb)}
+.stat span{font-size:13px;color:var(--mute)}
+.clock{font:400 40px/1 "Secular One",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#000;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--amb))}
+.wk{background:var(--p1);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.wk[open]{border-color:#5a4a33}
+.wk summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}
+.wk summary::-webkit-details-marker{display:none}
+.wn{width:42px;height:42px;border-radius:10px;background:#000;border:2px solid var(--line);display:grid;place-items:center;font:400 20px "Secular One",sans-serif;flex:none}
+.wk.done .wn{background:var(--grn);border-color:var(--grn);color:#062}
+.wk.cur .wn{border-color:var(--amb);color:var(--amb)}
+.wt{flex:1}.wt b{display:block;font-size:17px}.wt span{font-size:13px;color:var(--mute)}
+.wb{padding:0 14px 16px;display:grid;gap:12px}
+.goal{background:#000;border-inline-start:4px solid var(--red);padding:8px 12px;border-radius:6px;font-size:15px}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.tasks label{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;min-height:44px;cursor:pointer}
+.tasks input{width:22px;height:22px;accent-color:var(--grn);flex:none;margin-top:1px}
+.tasks input:checked+span{color:var(--mute);text-decoration:line-through}
+.lbl{font-size:13px;color:var(--mute);margin-bottom:6px}
+.rst{margin-top:24px;width:100%}
+</style>
+<section class="view" id="v-path">
+  <div class="hero card">
+    <div class="stats">
+      <div class="stat"><b id="sStreak">0</b><span>ימים ברצף</span></div>
+      <div class="stat"><b id="sMin">0</b><span>דקות היום</span></div>
+      <div class="stat"><b id="sWeeks">0/8</b><span>שבועות הושלמו</span></div>
+    </div>
+    <div class="bar"><i id="sBar" style="width:0"></i></div>
+    <div class="clock" id="prClock">00:00</div>
+    <button class="big" id="prBtn">התחל אימון</button>
+  </div>
+  <h2>המסלול – 8 שבועות</h2>
+  <p class="lead">10–20 דקות ביום עדיפות על שעה פעם בשבוע. מסמנים משימה כשהיא יוצאת נקי, לא כשניסית אותה פעם אחת.</p>
+  <div id="weeks"></div>
+  <button class="ghost rst" id="rst">איפוס כל ההתקדמות</button>
+  <p class="tip" style="text-align:center;font-size:13px">גרסה <span id="ver"></span></p>
+</section>
+
+<style>
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px}
+.cc{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:8px 6px 10px;text-align:center}
+.cc b{display:block;font:400 20px/1.1 "Secular One",sans-serif}
+.cc span{font-size:12px;color:var(--mute)}
+.bar2{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+</style>
+<section class="view" id="v-chords" hidden>
+  <h2>אקורדים ואצבוע</h2>
+  <p class="lead">המספר בעיגול הוא האצבע: 1 אצבע מורה, 2 אמה, 3 קמיצה, 4 זרת. x – לא מנגנים את המיתר, o – מיתר פתוח. לוחצים על אקורד כדי לשמוע אותו.</p>
+  <div class="bar2">
+    <div class="chips" id="cFil"></div>
+    <div class="chips" data-tonebox></div>
+  </div>
+  <div class="cgrid" id="cGrid"></div>
+</section>
+
+<style>
+.tbox{background:#050505;border:2px solid #2a2622;border-radius:18px;padding:18px 14px;text-align:center;box-shadow:inset 0 2px 20px #000}
+.tnote{font:400 clamp(64px,20vw,96px)/1 "Secular One",sans-serif;transition:color .15s,opacity .3s}
+.tsub{color:var(--mute);font-size:14px;min-height:22px;font-variant-numeric:tabular-nums}
+.leds{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:3px;margin:16px 0 8px;direction:ltr}
+.leds i{height:26px;border-radius:3px;background:#1d1a17}
+.leds i.c{height:34px;margin-top:-4px;background:#12301f}
+.leds i.on{background:var(--red);box-shadow:0 0 10px var(--red)}
+.leds i.on.near{background:var(--amb);box-shadow:0 0 10px var(--amb)}
+.leds i.on.ok{background:var(--grn);box-shadow:0 0 14px var(--grn)}
+.cents{display:flex;justify-content:space-between;direction:ltr;color:var(--mute);font-size:13px}
+.cents b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.tmsg{margin-top:12px;font-weight:700;font-size:18px;min-height:28px}
+.tmsg.ok{color:var(--grn)}
+.strs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;direction:ltr;margin:14px 0}
+.strs button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--p2);font-weight:700;line-height:1.1}
+.strs button small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.strs button[aria-pressed=true]{background:var(--amb);color:#1a1205;border-color:var(--amb)}
+.strs button[aria-pressed=true] small{color:#1a1205}
+.strs button.hit{box-shadow:0 0 0 3px var(--grn)}
+.sw{display:flex;gap:10px;align-items:center;min-height:44px}
+.sw input{width:22px;height:22px;accent-color:var(--amb)}
+.tip{color:var(--mute);font-size:15px}
+.err{background:#3a1210;border:1px solid var(--red);border-radius:10px;padding:12px;margin-top:12px}
+</style>
+<section class="view" id="v-tuner" hidden>
+  <h2>טיונר</h2>
+  <p class="lead">כיוון סטנדרטי, מהמיתר העבה לדק: E A D G B E. מכוונים לפני כל נגינה.</p>
+  <div class="tbox">
+    <div class="tnote" id="tNote">–</div>
+    <div class="tsub" id="tSub">מחכה לצליל</div>
+    <div class="leds" id="leds"></div>
+    <div class="cents"><span>נמוך ♭</span><b id="tC">0</b><span>♯ גבוה</span></div>
+    <div class="tmsg" id="tMsg">לחץ על "הפעל טיונר" ונגן מיתר אחד</div>
+  </div>
+  <div class="strs" id="tStr"></div>
+  <button class="big" id="tBtn">הפעל טיונר</button>
+  <div class="err" id="tErr" hidden></div>
+  <label class="sw"><input type="checkbox" id="tSens"> רגישות גבוהה (חשמלית בלי מגבר)</label>
+  <div class="lbl">צליל ייחוס – לחיצה משמיעה את המיתר המכוון:</div>
+  <div class="strs" id="tRef" style="grid-template-columns:repeat(6,minmax(0,1fr));margin-top:0"></div>
+  <p class="tip">עם מגבר: טלפון קרוב לרמקול, ווליום בינוני ובלי דיסטורשן. בלי מגבר: מצמידים את הטלפון לגוף הגיטרה ומפעילים רגישות גבוהה. "נמוך" – מסובבים את הפין כדי להדק. "גבוה" – משחררים מעט מתחת לתו ועולים אליו, כך המיתר נשאר יציב.</p>
+</section>
+
+<style>
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:12px 0}
+.pair select{min-height:48px;border-radius:10px;background:var(--p2);border:1px solid var(--line);padding:0 10px;font-size:18px;font-weight:700}
+.pair span{font-size:22px;color:var(--amb)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dcard{background:var(--p1);border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;transition:border-color .1s,transform .1s}
+.dcard b{font:400 26px "Secular One",sans-serif}
+.dcard.act{border-color:var(--amb);transform:scale(1.02)}
+.dcard .dg{max-width:150px;margin:auto}
+.run{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin:14px 0}
+.run .n{font:400 44px/1 "Secular One",sans-serif;text-align:center;min-width:64px;font-variant-numeric:tabular-nums}
+.run .n small{display:block;font:13px Rubik,sans-serif;color:var(--mute)}
+.tap{min-height:110px;border-radius:18px;border:0;background:var(--amb);color:#1a1205;font:400 28px "Secular One",sans-serif;box-shadow:0 6px 0 #9a6400;touch-action:manipulation;user-select:none}
+.tap:active{transform:translateY(4px);box-shadow:0 2px 0 #9a6400}
+.tap:disabled{background:#2b2724;color:var(--mute);box-shadow:0 6px 0 #000}
+.res{margin-top:14px}
+.res .msg{font:400 22px "Secular One",sans-serif;margin-bottom:8px}
+.hist{display:grid;gap:6px}
+.hrow{display:flex;align-items:center;gap:10px;font-size:14px}
+.hrow .d{width:72px;color:var(--mute);white-space:nowrap}
+.hrow .b{flex:1;height:14px;background:#000;border-radius:4px;overflow:hidden}
+.hrow .b i{display:block;height:100%;background:var(--amb)}
+.hrow .v{width:28px;text-align:left;font-weight:700}
+</style>
+<section class="view" id="v-trainer" hidden>
+  <h2>מאמן מעברים</h2>
+  <p class="lead">שיטת "דקה אחת": כמה פעמים אתה מחליף בין שני אקורדים בדקה. כל החלפה נקייה – לחיצה על הכפתור הגדול. 30 בדקה = המעבר מוכן לשירים.</p>
+  <div class="lbl">מעברים של השבוע הנוכחי:</div>
+  <div class="chips" id="trPre"></div>
+  <div class="pair"><select id="trSA" aria-label="אקורד ראשון"></select><span>⇄</span><select id="trSB" aria-label="אקורד שני"></select></div>
+  <div class="duo"><div class="dcard" id="trCA"></div><div class="dcard" id="trCB"></div></div>
+  <div class="run">
+    <div class="n"><span id="trTime">60</span><small>שניות</small></div>
+    <button class="tap" id="trTap" disabled>החלפתי!</button>
+    <div class="n"><span id="trCount">0</span><small>החלפות</small></div>
+  </div>
+  <button class="big" id="trGo">התחל דקה</button>
+  <div class="res card" id="trRes"></div>
+</section>
+
+<style>
+.bpmrow{display:grid;grid-template-columns:repeat(2,auto) minmax(0,1fr) repeat(2,auto);gap:6px;align-items:center;direction:ltr}
+.bpmrow button{min-width:48px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--p2);font-weight:700}
+.bpm{text-align:center}.bpm b{display:block;font:400 64px/1 "Secular One",sans-serif;font-variant-numeric:tabular-nums}.bpm span{color:var(--mute);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--red);height:36px;margin:8px 0}
+.mdots{display:flex;justify-content:center;gap:14px;direction:ltr;margin:10px 0 16px}
+.mdots i{width:30px;height:30px;border-radius:50%;background:#1d1a17;border:2px solid var(--line)}
+.mdots i.on{background:var(--amb);box-shadow:0 0 14px var(--amb);border-color:var(--amb)}
+.mdots i.on.a{background:var(--red);box-shadow:0 0 16px var(--red);border-color:var(--red)}
+.pat{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;direction:ltr;margin:12px 0}
+.pat div{background:#000;border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 0}
+.pat small{display:block;color:var(--mute);font-size:12px}
+.pat b{font-size:26px;line-height:1.1;display:block}
+.pat div.up b{color:var(--amb)}.pat div.rest b{color:#4a433c}
+.pat div.on{border-color:var(--red);background:#2a0d0b}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-top:8px}
+.sec{margin-top:18px}
+.sec h3{font-size:20px;margin-bottom:8px}
+</style>
+<section class="view" id="v-metro" hidden>
+  <h2>מטרונום ופריטה</h2>
+  <p class="lead">מתחילים לאט עד שזה יוצא נקי, ורק אז מעלים 5 BPM. ↓ פריטה למטה, ↑ למעלה, · היד ממשיכה לזוז בלי לפרוט.</p>
+  <div class="card">
+    <div class="bpmrow">
+      <button data-bd="-5">−5</button><button data-bd="-1">−1</button>
+      <div class="bpm"><b id="mBpm">80</b><span>BPM</span></div>
+      <button data-bd="1">+1</button><button data-bd="5">+5</button>
+    </div>
+    <input type="range" dir="ltr" id="mRange" min="40" max="200" aria-label="קצב">
+    <div class="mdots" id="mDots"></div>
+    <div class="mrow"><button class="ghost" id="mTap">הקש קצב</button><button class="big" id="mGo">התחל</button></div>
+  </div>
+  <div class="sec"><h3>משקל</h3><div class="chips" id="mBeats"></div></div>
+  <div class="sec" id="mPatSec"><h3>דפוס פריטה</h3><div class="chips" id="mPats"></div><div class="pat" id="mPat"></div>
+    <label class="sw"><input type="checkbox" id="mSub"> קליק גם על כל "ו" (שמיניות)</label></div>
+</section>
+
+</main>
+
+<style>
+nav{position:fixed;inset-inline:0;bottom:0;z-index:30;background:#100e0c;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav .in{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+nav button{border:0;background:none;display:grid;justify-items:center;gap:3px;padding:6px 0;min-height:58px;color:var(--mute);font-size:12px;border-radius:10px}
+nav button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--ink);background:var(--p2)}
+nav button[aria-current=page] .led{background:var(--amb);box-shadow:0 0 8px var(--amb)}
+nav .led{width:6px;height:6px}
+.modal{position:fixed;inset:0;z-index:50;background:#000c;display:grid;place-items:end center;padding:0}
+.sheet{background:var(--p1);border:1px solid var(--line);border-radius:20px 20px 0 0;width:min(560px,100%);max-height:92vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheet h3{font-size:36px}.sheet .he{color:var(--mute)}
+.sheet .dg{max-width:240px;margin:8px auto}
+.sheet .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--p2);font-size:22px;line-height:1}
+@media(min-width:600px){.modal{place-items:center}.sheet{border-radius:20px}}
+</style>
+<nav aria-label="ניווט"><div class="in">
+  <button data-go="path"><span class="led"></span><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>מסלול</button>
+  <button data-go="chords"><span class="led"></span><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 8h14M5 13h14M10 3v18M14 3v18"/></svg>אקורדים</button>
+  <button data-go="tuner"><span class="led"></span><svg viewBox="0 0 24 24"><path d="M3 16a9 9 0 0 1 18 0"/><path d="M12 16l4-6"/></svg>טיונר</button>
+  <button data-go="trainer"><span class="led"></span><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14V10M10 3h4M12 3v4"/></svg>מעברים</button>
+  <button data-go="metro"><span class="led"></span><svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5z"/><path d="M12 17l5-10"/></svg>מטרונום</button>
+</div></nav>
+
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='shoham-guitar-v1', VER='1.0';
+let S={done:{},log:{},hist:{},tone:'clean'};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(S,r);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey(new Date());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- אקורדים ---------- */
+const CH={};
+const add=(k,n,he,f,g,cat,tip,b)=>{CH[k]={k,n,he,f:[...f].map(c=>c==='x'?-1:+c),g:[...g].map(c=>c==='x'?0:+c),cat,tip,b};};
+add('Em','Em','מי מינור','022000','023000','open','הכי קל שיש: שתי אצבעות בפרט 2. פורטים על כל 6 המיתרים.');
+add('Am','Am','לה מינור','x02210','x02310','open','אותה צורה כמו E, מוזזת מיתר אחד לכיוון הדק. לא מנגנים את מיתר 6.');
+add('C','C','דו מז׳ור','x32010','x32010','open','האצבעות יורדות במדרגה 3-2-1. מקשתים את האצבעות כדי שמיתרים 3 ו-1 יצלצלו. לא מנגנים את מיתר 6.');
+add('G','G','סול מז׳ור','320003','210003','open','אצבע 2 על מיתר 6, אצבע 1 על מיתר 5, אצבע 3 על מיתר 1. כל 6 המיתרים.');
+add('D','D','רה מז׳ור','xx0232','xx0132','open','משולש קטן על שלושת המיתרים הדקים. מנגנים רק 4 מיתרים.');
+add('E','E','מי מז׳ור','022100','023100','open','כמו Am, רק מיתר אחד יותר עבה. כל 6 המיתרים.');
+add('A','A','לה מז׳ור','x02220','x01230','open','שלוש אצבעות צפופות בפרט 2. אם צפוף מדי – אפשר אצבעות 2-3-4.');
+add('Dm','Dm','רה מינור','xx0231','xx0231','open','כמו D, אבל אצבע 1 יורדת לפרט 1 במיתר הדק. 4 מיתרים.');
+add('E5','E5','פאוור E','022xxx','023xxx','power','פאוור-קורד פתוח: מיתר 6 פתוח ושתי אצבעות בפרט 2. מנגנים רק את שלושת המיתרים העבים.');
+add('A5','A5','פאוור A','x022xx','x023xx','power','מתחילים ממיתר 5 הפתוח. לא נוגעים במיתר 6.');
+add('D5','D5','פאוור D','xx023x','xx013x','power','מיתר 4 פתוח ושתי אצבעות. מנגנים רק 3 מיתרים.');
+add('G5','G5','פאוור G','355xxx','134xxx','power','הצורה הקלאסית של הרוק: אצבע 1 על השורש, 3 ו-4 שני פרטים מעליה. אותה צורה זזה לכל מקום על הצוואר.');
+add('F5','F5','פאוור F','133xxx','134xxx','power','אותה צורה של G5, שני פרטים למטה. היד לא משנה צורה – רק זזה.');
+add('C5','C5','פאוור C','x355xx','x134xx','power','אותה צורה, הפעם השורש על מיתר 5. משתיקים את מיתר 6 בקצה אצבע 1.');
+add('B5','B5','פאוור B','x244xx','x134xx','power','צורת מיתר 5 בפרט 2. מחליקים אותה לפרט 3 ומקבלים C5.');
+add('E7','E7','מי 7','020100','020100','seven','E בלי אצבע 3. צליל של בלוז.');
+add('A7','A7','לה 7','x02020','x02030','seven','A עם מיתר 3 פתוח.');
+add('D7','D7','רה 7','xx0212','xx0213','seven','משולש הפוך לעומת D. 4 מיתרים.');
+add('G7','G7','סול 7','320001','320001','seven','כמו G, אבל אצבע 1 על פרט 1 במיתר הדק.');
+add('C7','C7','דו 7','x32310','x32410','seven','C עם זרת על מיתר 3 בפרט 3.');
+add('B7','B7','סי 7','x21202','x21304','seven','ארבע אצבעות, נראה מסובך ויוצא מהר. מנגנים 5 מיתרים.');
+add('Em7','Em7','מי מינור 7','022030','012030','color','Em עם צבע. מתחבר מצוין ל-G ול-Cadd9.');
+add('Cadd9','Cadd9','דו add9','x32033','x21034','color','קיצור הדרך מ-G: אצבעות 3 ו-4 נשארות במקום.');
+add('Asus2','Asus2','לה sus2','x02200','x01200','color','A בלי האצבע על מיתר 2. צליל פתוח ונקי.');
+add('Dsus2','Dsus2','רה sus2','xx0230','xx0130','color','D בלי האצבע על המיתר הדק.');
+add('Dsus4','Dsus4','רה sus4','xx0233','xx0134','color','D עם זרת על פרט 3. מחליפים D↔Dsus4 לקישוט.');
+add('Asus4','Asus4','לה sus4','x02230','x01230','color','A עם אצבע על פרט 3 במיתר 2.');
+add('Fmaj7','Fmaj7','פה מז׳ור 7','xx3210','xx3210','color','הכנה טבעית ל-F. מנגנים 4 מיתרים.');
+add('Fe','F קל','פה – גרסה קלה','xx3211','xx3211','barre','אצבע 1 שוכבת על שני המיתרים הדקים. השלב שלפני ברה מלא.',{f:1,a:4,z:5});
+add('F','F','פה – ברה מלא','133211','134211','barre','אצבע 1 שוכבת על כל המיתרים בפרט 1, צמוד לפרט. האגודל מאחורי הצוואר. בהתחלה זה קשה לכולם – זה נורמלי.',{f:1,a:0,z:5});
+add('Bm','Bm','סי מינור – ברה','x24432','x13421','barre','ברה על 5 מיתרים בפרט 2. אם קשה – מתחילים מ-4 המיתרים הדקים בלבד.',{f:2,a:1,z:5});
+
+const SN=['E','A','D','G','B','e'], OPEN=[40,45,50,55,59,64];
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+const nname=m=>NOTES[((m%12)+12)%12]+(Math.floor(m/12)-1);
+
+function diag(c){
+  const x=i=>18+i*17, y=f=>30+f*24;
+  let s=`<svg class="dg" viewBox="0 0 122 178" role="img" aria-label="${esc(c.n)}">`;
+  for(let f=0;f<=5;f++) s+=`<line class="${f?'fr':'nut'}" x1="${x(0)}" x2="${x(5)}" y1="${y(f)}" y2="${y(f)}" stroke-width="${f?1.2:5}"/>`;
+  for(let i=0;i<6;i++) s+=`<line class="str" x1="${x(i)}" x2="${x(i)}" y1="${y(0)}" y2="${y(5)}" stroke-width="${(1.9-i*.22).toFixed(2)}"/>`;
+  [1,3,5].forEach(f=>s+=`<text class="lb" x="5" y="${y(f)-9}" text-anchor="middle">${f}</text>`);
+  c.f.forEach((f,i)=>{ if(f<0) s+=`<text class="xx" x="${x(i)}" y="22" text-anchor="middle">x</text>`; else if(f===0) s+=`<circle class="mk" cx="${x(i)}" cy="18" r="4"/>`; });
+  if(c.b){const cy=y(c.b.f)-12; s+=`<rect class="dot" x="${x(c.b.a)-8}" y="${cy-8}" width="${x(c.b.z)-x(c.b.a)+16}" height="16" rx="8"/><text class="dt" x="${(x(c.b.a)+x(c.b.z))/2}" y="${cy+3.5}" text-anchor="middle">1</text>`;}
+  c.f.forEach((f,i)=>{ if(f<=0) return; if(c.b&&f===c.b.f&&c.g[i]===1) return; const cy=y(f)-12; s+=`<circle class="dot" cx="${x(i)}" cy="${cy}" r="8"/><text class="dt" x="${x(i)}" y="${cy+3.5}" text-anchor="middle">${c.g[i]||''}</text>`; });
+  SN.forEach((n,i)=>s+=`<text class="lb" x="${x(i)}" y="172" text-anchor="middle">${n}</text>`);
+  return s+'</svg>';
+}
+
+/* ---------- סאונד ---------- */
+let ac,master,distIn;
+function A(){
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
+    distIn=ac.createGain();distIn.gain.value=3;
+    const ws=ac.createWaveShaper(),n=1024,cu=new Float32Array(n);
+    for(let i=0;i<n;i++){const v=i*2/n-1;cu[i]=Math.tanh(v*8);}
+    ws.curve=cu;
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;
+    const og=ac.createGain();og.gain.value=.22;
+    distIn.connect(ws);ws.connect(lp);lp.connect(og);og.connect(master);
+  }
+  if(ac.state==='suspended') ac.resume();
+  return ac;
+}
+const KB={};
+function ks(fq){
+  const k=Math.round(fq*10); if(KB[k]) return KB[k];
+  const sr=ac.sampleRate,len=Math.floor(sr*2.5),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),N=Math.max(2,Math.round(sr/fq));
+  for(let i=0;i<N;i++) d[i]=Math.random()*2-1;
+  for(let i=1;i<N;i++) d[i]=(d[i]+d[i-1])*.5;
+  for(let i=N;i<len;i++) d[i]=.996*.5*(d[i-N]+(i-N-1>=0?d[i-N-1]:0));
+  const fd=Math.floor(sr*.3); for(let i=0;i<fd;i++) d[len-1-i]*=i/fd;
+  return KB[k]=b;
+}
+function pluck(m,t,g){const s=ac.createBufferSource();s.buffer=ks(mtof(m));const v=ac.createGain();v.gain.value=g;s.connect(v);v.connect(S.tone==='dist'?distIn:master);s.start(t);}
+function strum(c,arp){A();let t=ac.currentTime+.03;c.f.forEach((f,i)=>{if(f<0)return;pluck(OPEN[i]+f,t,arp?.3:.2);t+=arp?.32:.028;});}
+function click(t,type){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=type===2?1760:type===1?1100:800;g.gain.setValueAtTime(type===0?.12:.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(master);o.start(t);o.stop(t+.06);}
+
+const toneChips=()=>`<button class="chip" data-tone="clean" aria-pressed="${S.tone!=='dist'}">צליל נקי</button><button class="chip" data-tone="dist" aria-pressed="${S.tone==='dist'}">דיסטורשן</button>`;
+function paintTone(){$$('[data-tonebox]').forEach(b=>b.innerHTML=toneChips());}
+
+/* ---------- מסלול ---------- */
+const PAT=[{n:'רבעים',s:'D-D-D-D-'},{n:'שמיניות',s:'DUDUDUDU'},{n:'מדורה',s:'D-DU-UDU'},{n:'רוק – הכול למטה',s:'DDDDDDDD'},{n:'אופביט',s:'-U-U-U-U'}];
+const W=[
+ {t:'יסודות וכיוון',goal:'לכוון לבד ולנגן Em כשכל המיתרים מצלצלים',ch:['Em','E5','A5'],pr:[['E5','A5'],['Em','A5']],p:0,bpm:60,
+  ts:['לכוון את הגיטרה עם הטיונר – כל יום לפני נגינה','ישיבה נכונה: גוף הגיטרה על הרגל הימנית, הצוואר מעט למעלה, גב זקוף','לנגן כל מיתר פתוח 4 פעמים עם מטרונום על 60','תרגיל אצבעות 1-2-3-4 על כל מיתר (פרטים 1 עד 4), לאט ונקי','Em ו-E5 נקיים, בלי זמזום']},
+ {t:'פאוור-קורדים – הרוק מתחיל',goal:'להחליף בין G5 ל-C5 בלי לעצור את הקצב',ch:['G5','C5','D5','F5'],pr:[['G5','C5'],['C5','D5'],['F5','G5']],p:3,bpm:70,
+  ts:['צורת הפאוור: אצבע 1 על השורש, 3 ו-4 שני פרטים מעליה','להזיז את אותה צורה בין פרט 1, 3 ו-5 בלי לשנות את צורת היד','פורטים רק את המיתרים של האקורד, כל הפריטות למטה','פאלם-מיוט: צד כף היד הימנית נוגע קלות במיתרים ליד הגשר','לנגן G5-C5-D5 במגבר עם דיסטורשן']},
+ {t:'אקורדים פתוחים ראשונים',goal:'30 החלפות בדקה בין Am ל-C',ch:['Am','C','G'],pr:[['Am','C'],['C','G'],['G','Am']],p:0,bpm:70,
+  ts:['Am↔C: אצבעות 1 ו-2 כמעט לא זזות – רק אצבע 3','לבדוק כל אקורד מיתר-מיתר: כל מיתר צריך לצלצל','דקת מעברים כל יום במאמן המעברים','פריטה ברבעים: 4 פריטות למטה לכל אקורד, בלי לעצור בהחלפה']},
+ {t:'D, E, A והשיר הראשון',goal:'לנגן G-D-Am ו-G-D-C ברצף',ch:['D','E','A'],pr:[['G','D'],['D','A'],['E','A']],p:1,bpm:75,
+  ts:['D: מנגנים רק 4 מיתרים','שמיניות: למטה-למעלה ברצף, היד הימנית לא עוצרת','שיר ראשון: Knockin\' on Heaven\'s Door – G, D, Am / G, D, C','מעבר G↔D עד 30 בדקה']},
+ {t:'מינורים ושביעיות',goal:'הרצף Am-Dm-E7-Am בקצב קבוע',ch:['Dm','E7','A7','D7'],pr:[['Am','Dm'],['Am','E7'],['D','D7']],p:2,bpm:70,
+  ts:['Dm: אצבע 1 בפרט 1 על המיתר הדק','דפוס המדורה: ↓ · ↓↑ · ↑↓↑ – לאט, עם מטרונום','Am-Dm-E7-Am, 4 פריטות לכל אקורד','לשבור את השיא של Am↔C']},
+ {t:'ארבעת האקורדים של הפופ',goal:'G-Em-C-D בלי עצירות על 80',ch:['Em7','Cadd9','Dsus4','Asus2'],pr:[['G','Em'],['C','D'],['G','Cadd9']],p:2,bpm:80,
+  ts:['הרצף G-Em-C-D – עליו בנויים מאות שירים','קיצור דרך: G→Cadd9, אצבעות 3 ו-4 נשארות במקום','קישוט: D→Dsus4→D בתוך אותה תיבה','3 דקות ניגון רצוף בלי לעצור, גם עם טעויות']},
+ {t:'לקראת F',goal:'C↔Fmaj7 נקי ו-F קל מצלצל',ch:['Fmaj7','Fe','B7','G7','C7'],pr:[['C','Fmaj7'],['Fmaj7','Fe'],['Em','B7']],p:2,bpm:75,
+  ts:['Fmaj7: 4 מיתרים, הכנה טבעית ל-F','F קל: אצבע 1 שוכבת על שני מיתרים','Em↔B7 – הצליל של רוק ובלוז','הרצף C-Am-F-G (עם F קל)']},
+ {t:'ברה ורוק על כל הצוואר',goal:'F ו-Bm מצלצלים, פאוור בכל מקום',ch:['F','Bm','B5'],pr:[['C','F'],['Bm','G'],['G5','B5']],p:3,bpm:90,
+  ts:['ברה F: אגודל מאחורי הצוואר, אצבע 1 צמודה לפרט','אם F עוד לא יוצא – חוזרים ל-F קל, זה לגמרי בסדר','פאוור על מיתר 5: B5, C5, D5 (פרטים 2, 3, 5)','ריף משלך: 3 פאוור-קורדים, פאלם-מיוט, דיסטורשן']}
+];
+const wDone=w=>W[w].ts.filter((_,i)=>S.done[w+'-'+i]).length;
+const curW=()=>{for(let w=0;w<W.length;w++) if(wDone(w)<W[w].ts.length) return w; return W.length-1;};
+function streak(){const d=new Date(); if(!(S.log[dkey(d)]>0)) d.setDate(d.getDate()-1); let n=0; while(S.log[dkey(d)]>0){n++;d.setDate(d.getDate()-1);} return n;}
+function stats(){
+  const st=streak(),full=W.filter((w,i)=>wDone(i)===w.ts.length).length,all=W.reduce((a,w)=>a+w.ts.length,0),dn=W.reduce((a,w,i)=>a+wDone(i),0);
+  $('#sStreak').textContent=st; $('#hStreak').textContent=st; $('#hLed').classList.toggle('on',(S.log[today()]||0)>0);
+  $('#sMin').textContent=Math.floor((S.log[today()]||0)/60); $('#sWeeks').textContent=full+'/8'; $('#sBar').style.width=(dn/all*100)+'%';
+}
+function renderPath(){
+  const open=new Set($$('#weeks details[open]').map(d=>+d.dataset.w)), cw=curW(), first=!$('#weeks').children.length;
+  $('#weeks').innerHTML=W.map((w,i)=>{
+    const d=wDone(i),full=d===w.ts.length,op=first?i===cw:open.has(i);
+    return `<details class="wk${full?' done':''}${i===cw&&!full?' cur':''}" data-w="${i}"${op?' open':''}>
+    <summary><span class="wn">${full?'✓':i+1}</span><span class="wt"><b>${esc(w.t)}</b><span>שבוע ${i+1} · ${d}/${w.ts.length} משימות</span></span></summary>
+    <div class="wb">
+      <div class="goal"><b>מטרת השבוע:</b> ${esc(w.goal)}</div>
+      <div><div class="lbl">אקורדים חדשים – לחיצה פותחת אצבוע וצליל</div><div class="chips">${w.ch.map(k=>`<button class="chip" data-chord="${k}">${esc(CH[k].n)}</button>`).join('')}</div></div>
+      <ul class="tasks">${w.ts.map((t,j)=>`<li><label><input type="checkbox" data-task="${i}-${j}"${S.done[i+'-'+j]?' checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>
+      <div><div class="lbl">תרגול מעברים</div><div class="chips">${w.pr.map(p=>`<button class="chip" data-pair="${p[0]}|${p[1]}">${esc(CH[p[0]].n)} ⇄ ${esc(CH[p[1]].n)}</button>`).join('')}</div></div>
+      <button class="ghost" data-pat="${w.p}" data-bpm="${w.bpm}">מטרונום: ${esc(PAT[w.p].n)} על ${w.bpm} BPM</button>
+    </div></details>`;}).join('');
+  stats();
+}
+let prStart=null,prInt;
+$('#prBtn').addEventListener('click',()=>{
+  if(!prStart){prStart=Date.now();$('#prBtn').textContent='סיים אימון';$('#prBtn').classList.add('stop');
+    prInt=setInterval(()=>{const s=Math.floor((Date.now()-prStart)/1000);$('#prClock').textContent=pad(Math.floor(s/60))+':'+pad(s%60);},500);}
+  else{clearInterval(prInt);const s=Math.round((Date.now()-prStart)/1000);prStart=null;S.log[today()]=(S.log[today()]||0)+s;save();
+    $('#prBtn').textContent='התחל אימון';$('#prBtn').classList.remove('stop');$('#prClock').textContent=pad(Math.floor(s/60))+':'+pad(s%60)+' נשמרו';stats();}
+});
+let rstT=0;
+$('#rst').addEventListener('click',()=>{
+  if(Date.now()-rstT<4000){S={done:{},log:{},hist:{},tone:S.tone};save();$('#weeks').innerHTML='';renderPath();$('#rst').textContent='איפוס כל ההתקדמות';rstT=0;return;}
+  rstT=Date.now();$('#rst').textContent='בטוח? לחיצה נוספת מוחקת הכול';setTimeout(()=>{$('#rst').textContent='איפוס כל ההתקדמות'},4000);
+});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-task]');if(!t)return;S.done[t.dataset.task]=t.checked;save();renderPath();});
+
+/* ---------- ספריית אקורדים ---------- */
+const CATS=[['all','הכול'],['open','פתוחים'],['power','פאוור'],['seven','שביעיות'],['color','צבעים'],['barre','ברה']];
+let cat='all';
+function renderChords(){
+  $('#cFil').innerHTML=CATS.map(([k,n])=>`<button class="chip" data-cat="${k}" aria-pressed="${cat===k}">${n}</button>`).join('');
+  $('#cGrid').innerHTML=Object.values(CH).filter(c=>cat==='all'||c.cat===cat).map(c=>`<button class="cc" data-chord="${c.k}">${diag(c)}<b>${esc(c.n)}</b><span>${esc(c.he)}</span></button>`).join('');
+}
+function openChord(k){
+  const c=CH[k];
+  $('#sheet').innerHTML=`<div class="hd"><div><h3>${esc(c.n)}</h3><div class="he">${esc(c.he)}</div></div><button class="x" data-close aria-label="סגור">×</button></div>
+  ${diag(c)}<div class="btns"><button class="big" data-play="${k}">נגן אקורד</button><button class="big stop" data-arp="${k}">מיתר-מיתר</button></div>
+  <div class="chips" data-tonebox style="margin-bottom:10px">${toneChips()}</div><p class="tip">${esc(c.tip)}</p>`;
+  $('#modal').hidden=false; $('#sheet [data-play]').focus();
+}
+const closeModal=()=>{$('#modal').hidden=true;};
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* ---------- טיונר ---------- */
+let tMode='auto',tStream,tSrc,tAn,tBuf,tInt,tHist=[],tLast=0;
+$('#leds').innerHTML=Array.from({length:21},(_,i)=>`<i class="${i===10?'c':''}"></i>`).join('');
+function renderStr(){
+  $('#tStr').innerHTML=`<button data-ts="auto" aria-pressed="${tMode==='auto'}">אוטו<small>מזהה</small></button>`+SN.map((n,i)=>`<button data-ts="${i}" aria-pressed="${tMode===i}">${n}<small>מיתר ${6-i}</small></button>`).join('');
+}
+$('#tRef').innerHTML=SN.map((n,i)=>`<button data-ref="${i}">${n}<small>${nname(OPEN[i])}</small></button>`).join('');
+function detect(buf,sr,th){
+  const n=buf.length;let rms=0;for(let i=0;i<n;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/n);if(rms<th)return -1;
+  const minL=Math.floor(sr/1100),maxL=Math.min(Math.floor(sr/65),n-2),c=new Float32Array(maxL+2);
+  for(let l=0;l<=maxL+1;l++){let s=0;for(let i=0;i<n-l;i++)s+=buf[i]*buf[i+l];c[l]=s;}
+  let d=1;while(d<maxL&&c[d]>c[d+1])d++;
+  const st=Math.max(d,minL,1);let gm=-Infinity;for(let l=st;l<=maxL;l++)if(c[l]>gm)gm=c[l];
+  if(gm<=0||gm/c[0]<.3)return -1;
+  let T=-1;for(let l=st;l<=maxL;l++){if(c[l]>=.9*gm&&c[l]>=c[l-1]&&c[l]>=c[l+1]){T=l;break;}}
+  if(T<1)return -1;
+  const x1=c[T-1],x2=c[T],x3=c[T+1],a=(x1+x3-2*x2)/2,b=(x3-x1)/2;
+  return sr/(a?T-b/(2*a):T);
+}
+function tTick(){
+  tAn.getFloatTimeDomainData(tBuf);
+  const f=detect(tBuf,ac.sampleRate,$('#tSens').checked?.002:.008);
+  if(f<0){if(Date.now()-tLast>1200){$('#tNote').style.opacity=.35;$$('#tStr button').forEach(b=>b.classList.remove('hit'));tHist=[];}return;}
+  tLast=Date.now();
+  tHist.push(69+12*Math.log2(f/440));if(tHist.length>5)tHist.shift();
+  const midi=[...tHist].sort((a,b)=>a-b)[tHist.length>>1];
+  const idx=tMode==='auto'?OPEN.reduce((bi,m,i)=>Math.abs(m-midi)<Math.abs(OPEN[bi]-midi)?i:bi,0):tMode;
+  const cents=Math.round((midi-OPEN[idx])*100),ok=Math.abs(cents)<=4;
+  const nt=$('#tNote');nt.style.opacity=1;nt.textContent=nname(Math.round(midi));nt.style.color=ok?'var(--grn)':'';
+  $('#tSub').textContent=mtof(midi).toFixed(1)+' Hz · מיתר '+(6-idx)+' ('+SN[idx]+')';
+  $('#tC').textContent=(cents>0?'+':'')+cents;
+  const li=Math.max(0,Math.min(20,Math.round(cents/5)+10));
+  $$('#leds i').forEach((e,i)=>{e.className=(i===10?'c':'')+(i===li?' on'+(ok?' ok':Math.abs(cents)<=15?' near':''):'');});
+  const m=$('#tMsg');m.classList.toggle('ok',ok);
+  m.textContent=ok?'מכוון!':Math.abs(cents)>120?'רחוק מאוד – בדוק שזה המיתר הנכון':cents<0?'נמוך – הדק את המיתר':'גבוה – שחרר קצת';
+  $$('#tStr button').forEach(b=>b.classList.toggle('hit',b.dataset.ts===String(idx)));
+}
+async function tStart(){
+  A();$('#tErr').hidden=true;
+  try{tStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  catch(e){$('#tErr').hidden=false;$('#tErr').textContent='אין גישה למיקרופון. בתצוגה בתוך Claude המיקרופון חסום – פתחו את האפליקציה מהקישור שלה (GitHub Pages) ואשרו גישה למיקרופון כשהדפדפן שואל.';return;}
+  tSrc=ac.createMediaStreamSource(tStream);tAn=ac.createAnalyser();tAn.fftSize=4096;tSrc.connect(tAn);tBuf=new Float32Array(tAn.fftSize);
+  tInt=setInterval(tTick,70);$('#tBtn').textContent='כבה טיונר';$('#tBtn').classList.add('stop');$('#tMsg').textContent='נגן מיתר אחד ותן לו לצלצל';
+}
+function tStop(){
+  if(!tInt)return;clearInterval(tInt);tInt=null;
+  try{tSrc.disconnect();tStream.getTracks().forEach(t=>t.stop());}catch(e){}
+  $('#tBtn').textContent='הפעל טיונר';$('#tBtn').classList.remove('stop');$('#tNote').style.opacity=.35;
+}
+$('#tBtn').addEventListener('click',()=>tInt?tStop():tStart());
+
+/* ---------- מאמן מעברים ---------- */
+let trA='Am',trB='C',trRun=false,trN=0,trSide=0,trEnd=0,trI=null;
+const pkey=()=>[trA,trB].sort().join('|');
+const opts=v=>Object.values(CH).map(c=>`<option value="${c.k}"${c.k===v?' selected':''}>${esc(c.n)}</option>`).join('');
+function renderTrainer(){
+  const w=W[curW()];
+  $('#trPre').innerHTML=w.pr.map(p=>`<button class="chip" data-pair="${p[0]}|${p[1]}" aria-pressed="${(p[0]===trA&&p[1]===trB)}">${esc(CH[p[0]].n)} ⇄ ${esc(CH[p[1]].n)}</button>`).join('');
+  $('#trSA').innerHTML=opts(trA);$('#trSB').innerHTML=opts(trB);
+  $('#trCA').innerHTML=diag(CH[trA])+`<b>${esc(CH[trA].n)}</b>`;$('#trCB').innerHTML=diag(CH[trB])+`<b>${esc(CH[trB].n)}</b>`;
+  $('#trCA').classList.toggle('act',trRun&&trSide===0);$('#trCB').classList.toggle('act',trRun&&trSide===1);
+  renderRes();
+}
+function renderRes(msg){
+  const h=S.hist[pkey()]||[],best=h.reduce((a,r)=>Math.max(a,r.n),0);
+  let s=msg?`<div class="msg">${msg}</div>`:'';
+  s+=h.length?`<div class="lbl">שיא ${esc(CH[trA].n)} ⇄ ${esc(CH[trB].n)}: <b style="color:var(--amb)">${best}</b> · מטרה: 30</div><div class="hist">${h.slice(-6).reverse().map(r=>`<div class="hrow"><span class="d">${esc(r.d.slice(8,10)+'.'+r.d.slice(5,7))}</span><span class="b"><i style="width:${Math.min(100,r.n/40*100)}%"></i></span><span class="v">${r.n}</span></div>`).join('')}</div>`
+    :`<div class="lbl">עוד אין תוצאות למעבר הזה. מניחים את האצבעות על האקורד הראשון ולוחצים "התחל דקה".</div>`;
+  $('#trRes').innerHTML=s;
+}
+function trFinish(){
+  clearInterval(trI);trRun=false;A();click(ac.currentTime+.01,2);click(ac.currentTime+.2,2);
+  const k=pkey(),h=S.hist[k]||[],prev=h.reduce((a,r)=>Math.max(a,r.n),0);
+  h.push({d:today(),n:trN});S.hist[k]=h.slice(-30);S.log[today()]=(S.log[today()]||0)+60;save();
+  $('#trTap').disabled=true;$('#trGo').textContent='עוד דקה';$('#trGo').classList.remove('stop');$('#trTime').textContent='60';
+  const msg=trN>prev&&h.length>1?`שיא חדש! ${trN} החלפות`:trN>=30?`${trN} החלפות – המעבר מוכן לשירים`:`${trN} החלפות. מחר עוד דקה`;
+  renderTrainer();renderRes(msg);stats();
+}
+$('#trGo').addEventListener('click',()=>{
+  if(trRun||trI){clearInterval(trI);trI=null;trRun=false;$('#trTap').disabled=true;$('#trGo').textContent='התחל דקה';$('#trGo').classList.remove('stop');$('#trTime').textContent='60';renderTrainer();return;}
+  A();const t0=Date.now();let shown=3;trN=0;trSide=0;$('#trCount').textContent='0';$('#trGo').textContent='עצור';$('#trGo').classList.add('stop');
+  $('#trTime').textContent=shown;click(ac.currentTime+.01,1);
+  trI=setInterval(()=>{
+    if(!trRun){const n=3-Math.floor((Date.now()-t0)/1000);
+      if(n>0){if(n!==shown){shown=n;$('#trTime').textContent=n;click(ac.currentTime+.01,1);}return;}
+      trRun=true;trEnd=Date.now()+60000;click(ac.currentTime+.01,2);$('#trTap').disabled=false;renderTrainer();return;}
+    const left=Math.ceil((trEnd-Date.now())/1000);$('#trTime').textContent=Math.max(0,left);if(left<=0){trI&&clearInterval(trI);trI=null;trFinish();}
+  },100);
+});
+$('#trTap').addEventListener('pointerdown',e=>{if(!trRun)return;e.preventDefault();trN++;trSide^=1;$('#trCount').textContent=trN;$('#trCA').classList.toggle('act',trSide===0);$('#trCB').classList.toggle('act',trSide===1);});
+$('#trSA').addEventListener('change',e=>{trA=e.target.value;renderTrainer();});
+$('#trSB').addEventListener('change',e=>{trB=e.target.value;renderTrainer();});
+
+/* ---------- מטרונום ---------- */
+let mBpm=80,mBeats=4,mPat=0,mOn=false,mNext=0,mSlot=0,mTimer,taps=[];
+function renderMetro(){
+  $('#mBpm').textContent=mBpm;$('#mRange').value=mBpm;
+  $('#mDots').innerHTML=Array.from({length:mBeats},(_,i)=>`<i data-b="${i}"></i>`).join('');
+  $('#mBeats').innerHTML=[2,3,4].map(b=>`<button class="chip" data-beats="${b}" aria-pressed="${mBeats===b}">${b}/4</button>`).join('');
+  $('#mPatSec').hidden=mBeats!==4;
+  $('#mPats').innerHTML=PAT.map((p,i)=>`<button class="chip" data-mp="${i}" aria-pressed="${mPat===i}">${esc(p.n)}</button>`).join('');
+  const L=['1','ו','2','ו','3','ו','4','ו'];
+  $('#mPat').innerHTML=[...PAT[mPat].s].map((c,i)=>`<div class="${c==='U'?'up':c==='-'?'rest':''}" data-sl="${i}"><small>${L[i]}</small><b>${c==='D'?'↓':c==='U'?'↑':'·'}</b></div>`).join('');
+}
+function mVis(sl){
+  if(!mOn)return;
+  if(sl%2===0)$$('#mDots i').forEach((d,i)=>{d.className=i===sl/2?'on'+(i===0?' a':''):'';});
+  $$('#mPat div').forEach((d,i)=>d.classList.toggle('on',i===sl));
+}
+function mSched(){
+  while(mNext<ac.currentTime+.12){
+    const sl=mSlot,t=mNext;
+    if(sl%2===0)click(t,sl===0?2:1);else if($('#mSub').checked)click(t,0);
+    setTimeout(()=>mVis(sl),Math.max(0,(t-ac.currentTime)*1000));
+    mNext+=30/mBpm;mSlot=(mSlot+1)%(mBeats*2);
+  }
+  mTimer=setTimeout(mSched,25);
+}
+function mStart(){A();mOn=true;mSlot=0;mNext=ac.currentTime+.08;mSched();$('#mGo').textContent='עצור';$('#mGo').classList.add('stop');}
+function mStop(){clearTimeout(mTimer);mOn=false;$('#mGo').textContent='התחל';$('#mGo').classList.remove('stop');$$('#mDots i').forEach(d=>d.className='');$$('#mPat div').forEach(d=>d.classList.remove('on'));}
+const setBpm=v=>{mBpm=Math.max(40,Math.min(200,Math.round(v)));$('#mBpm').textContent=mBpm;$('#mRange').value=mBpm;};
+$('#mGo').addEventListener('click',()=>mOn?mStop():mStart());
+$('#mRange').addEventListener('input',e=>setBpm(+e.target.value));
+$('#mTap').addEventListener('click',()=>{const n=performance.now();if(taps.length&&n-taps[taps.length-1]>2000)taps=[];taps.push(n);taps=taps.slice(-5);
+  if(taps.length>1)setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)));});
+
+/* ---------- אירועים משותפים ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.go){location.hash=d.go;return;}
+  if(d.chord){openChord(d.chord);A();strum(CH[d.chord],false);return;}
+  if(d.close!==undefined){closeModal();return;}
+  if(d.play){strum(CH[d.play],false);return;}
+  if(d.arp){strum(CH[d.arp],true);return;}
+  if(d.tone){S.tone=d.tone;save();paintTone();return;}
+  if(d.cat){cat=d.cat;renderChords();return;}
+  if(d.pair){[trA,trB]=d.pair.split('|');if(location.hash==='#trainer')renderTrainer();else location.hash='trainer';return;}
+  if(d.pat){mPat=+d.pat;mBeats=4;setBpm(+d.bpm);if(mOn){mStop();}renderMetro();location.hash='metro';return;}
+  if(d.ts){tMode=d.ts==='auto'?'auto':+d.ts;renderStr();return;}
+  if(d.ref!==undefined){A();pluck(OPEN[+d.ref],ac.currentTime+.02,.4);return;}
+  if(d.bd){setBpm(mBpm+(+d.bd));return;}
+  if(d.beats){mBeats=+d.beats;if(mOn){mStop();renderMetro();mStart();}else renderMetro();return;}
+  if(d.mp){mPat=+d.mp;renderMetro();return;}
+});
+
+/* ---------- ניווט ---------- */
+const VIEWS=['path','chords','tuner','trainer','metro'];
+function route(){
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v='path';
+  if(v!=='tuner')tStop();
+  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
+  closeModal();
+  if(v==='path')renderPath();
+  if(v==='trainer')renderTrainer();
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+paintTone();renderChords();renderStr();renderMetro();route();
+$('#ver').textContent=VER;
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+}
+</script>
+</body>
+</html>
