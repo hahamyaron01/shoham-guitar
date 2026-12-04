@@ -346,7 +346,7 @@ body.playing main{padding-bottom:75vh}
 #npDg .dg{width:58px}.npn{font-size:36px}.rtl .ln.ch>span{direction:ltr;unicode-bidi:isolate}
 </style>
 <section class="view" id="v-song" hidden>
-  <div class="shd"><div><h2 id="spN"></h2><div class="lead" id="spA" style="margin:0"></div></div><button class="ghost" data-editsong>עריכה</button></div>
+  <div class="shd"><div><h2 id="spN"></h2><div class="lead" id="spA" style="margin:0"></div></div><div style="display:flex;gap:6px;flex:none"><button class="ghost" data-share>שתף</button><button class="ghost" data-editsong>עריכה</button></div></div>
   <div class="cl" id="spC" style="margin-top:10px"></div>
   <div class="yt" id="spY"></div>
   <div class="tools">
@@ -402,7 +402,7 @@ nav .led{width:6px;height:6px}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const KEY='shoham-guitar-v1', VER='1.8';
+const KEY='shoham-guitar-v1', VER='1.9';
 let S={done:{},log:{},hist:{},tone:'clean'};
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(S,r);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -1222,6 +1222,58 @@ async function ocrFiles(files){
 }
 document.addEventListener('change',e=>{if(e.target.id==='eImg'){ocrFiles([...e.target.files]);e.target.value='';}});
 
+/* ---------- שיתוף שיר בקישור ---------- */
+const b64u=b=>{let s='';const a=new Uint8Array(b);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;};
+async function packSong(o){
+  const raw=new TextEncoder().encode(JSON.stringify(o));
+  if(window.CompressionStream){try{const z=await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'z'+b64u(z);}catch(e){}}
+  return 'j'+b64u(raw);
+}
+async function unpackSong(p){
+  const kind=p[0],bytes=unb64u(p.slice(1));let raw=bytes;
+  if(kind==='z'){if(!window.DecompressionStream)throw new Error('הדפדפן ישן מדי');raw=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());}
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+const SHARE_KEYS=['name','artist','bpm','bpc','capo','style','text','lyr','view','csrc','yt','cpl','intro','lang','flip','tr'];
+async function shareSong(){
+  const s=getSong(curSong);if(!s)return;
+  const o={v:1};SHARE_KEYS.forEach(k=>{if(s[k]!==undefined&&s[k]!==''&&s[k]!==null)o[k]=s[k];});
+  if(s.lib&&!s.edited){o.lib=s.id;delete o.text;delete o.cpl;delete o.intro;}else o.id=s.id;
+  const url=location.origin+location.pathname+'?song='+await packSong(o);
+  const msg=`שיר לגיטרה: ${s.name}${s.artist?' – '+s.artist:''}\nלוחצים על הקישור והשיר נכנס לאפליקציה "הגיטרה של שוהם":`;
+  $('#sheet').innerHTML=`<div class="hd"><h3 style="font-size:26px">שיתוף שיר</h3><button class="x" data-close aria-label="סגור">×</button></div>
+   <p class="tip">${esc(s.name)}${s.lyr?' – כולל המילים':''}. מי שמקבל לוחץ על הקישור והשיר נכנס לאפליקציה שלו. ההתקדמות שלו לא משתנה.</p>
+   <div style="display:grid;gap:10px;margin-top:10px">
+     ${navigator.share?'<button class="big" id="shNative">שתף…</button>':''}
+     <a class="lnk" style="background:#128c4a;border-color:#128c4a" href="https://wa.me/?text=${enc(msg+'\n'+url)}" target="_blank" rel="noopener">שלח בוואטסאפ</a>
+     <button class="ghost" id="shCopy">העתק קישור</button>
+     <div class="tip" id="shMsg"></div>
+   </div>`;
+  $('#modal').hidden=false;
+  const n=$('#shNative');if(n)n.addEventListener('click',()=>navigator.share({title:s.name,text:msg,url}).catch(()=>{}));
+  $('#shCopy').addEventListener('click',()=>{navigator.clipboard.writeText(url).then(()=>{$('#shMsg').textContent='הקישור הועתק.';},()=>{$('#shMsg').textContent='לא הצלחתי להעתיק – השתמשו בכפתור השיתוף.';});});
+}
+async function importFromUrl(){
+  const q=new URLSearchParams(location.search).get('song');if(!q)return;
+  history.replaceState(null,'',location.pathname+location.hash);
+  let o;try{o=await unpackSong(q);}catch(e){alertBox('הקישור לא תקין או חתוך. בקשו מהשולח לשלוח שוב.');return;}
+  const ex=o.lib?getSong(o.lib):(o.id?getSong(o.id):null);
+  $('#sheet').innerHTML=`<div class="hd"><h3 style="font-size:26px">התקבל שיר</h3><button class="x" data-close aria-label="סגור">×</button></div>
+    <p style="font-size:20px;margin:10px 0 4px"><b>${esc(o.name||'')}</b></p><p class="tip">${esc(o.artist||'')}${o.lyr?' · כולל מילים':''}</p>
+    <div style="display:grid;gap:10px;margin-top:12px"><button class="big" id="imOk">${ex?'עדכן את השיר הקיים':'הוסף לשירים שלי'}</button><button class="ghost" data-close>לא עכשיו</button></div>`;
+  $('#modal').hidden=false;
+  $('#imOk').addEventListener('click',()=>{
+    let s;
+    if(o.lib){S.hide=(S.hide||[]).filter(x=>x!==o.lib);syncLib();s=getSong(o.lib);if(!s){closeModal();return;}
+      ['lyr','view','csrc','yt','bpm','capo','style','tr','flip'].forEach(k=>{if(o[k]!==undefined)s[k]=o[k];});}
+    else{s=ex||{id:o.id&&!getSong(o.id)?o.id:'s'+Date.now(),tr:0};if(!ex)S.songs.unshift(s);SHARE_KEYS.forEach(k=>{if(o[k]!==undefined)s[k]=o[k];});s.edited=1;}
+    save();closeModal();openSong(s.id);
+  });
+}
+function alertBox(t){$('#sheet').innerHTML=`<div class="hd"><h3 style="font-size:22px">שיתוף שיר</h3><button class="x" data-close aria-label="סגור">×</button></div><p>${esc(t)}</p>`;$('#modal').hidden=false;}
+document.addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareSong();});
+
 /* ---------- גיבוי ---------- */
 $('#bkOut').addEventListener('click',()=>{
   try{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
@@ -1292,6 +1344,7 @@ function route(){
 addEventListener('hashchange',route);
 paintTone();renderChords();renderStr();renderMetro();renderJamOpts();route();
 $('#ver').textContent=VER;
+importFromUrl();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload();}});
