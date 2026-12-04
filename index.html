@@ -812,8 +812,9 @@ function parseSong(text,bpc,rev){
   return out;
 }
 function buildSong(s){
-  const n=s.tr||0,bpc=s.bpc||4,seq=[];let k=0;
+  const n=s.tr||0,bpc=s.bpc||4,seq=[];let k=0,hp=false;
   const html=parseSong(s.text,bpc,!!s.flip).map(b=>{
+    if(b.t==='ly'&&b.rtl&&b.segs.some(g=>g.c))hp=true;
     if(b.t==='gap')return '<div class="gap"></div>';
     if(b.t==='h')return `<h4 class="sh4">${esc(b.x)}</h4>`;
     if(b.t==='tx')return `<div class="tx" dir="${b.rtl?'rtl':'ltr'}">${esc(b.x)}</div>`;
@@ -826,7 +827,7 @@ function buildSong(s){
       const cc=trc(sg.c,n),i=k++;seq.push({c:cc,beats:bpc,i});
       return `<span class="sg"><b><button class="cb" data-cn="${esc(cc)}" data-i="${i}">${esc(cc)}</button></b><span>${sg.x?esc(sg.x):'&nbsp;'}</span></span>`;}).join('')}</div>`;
   }).join('');
-  return {html,seq,hebPairs:/[֐-׿]/.test(s.text||'')};
+  return {html,seq,hebPairs:hp};
 }
 const songChords=s=>uniq(buildSong(s).seq.map(x=>x.c));
 function chordWeek(c){const b=c.split('/')[0];for(let w=0;w<W.length;w++){const all=[...W[w].ch,...W[w].pr.flat()].map(k=>CH[k].n);if(all.includes(b)||(b==='F'&&all.includes('F קל')))return w;}return -1;}
