@@ -319,6 +319,24 @@ input[type=range]{width:100%;accent-color:var(--red);height:36px;margin:8px 0}
 .ln{white-space:pre;font-size:var(--fs,16px);line-height:1.55;min-height:1.2em;font-family:"Courier New",ui-monospace,Menlo,Consolas,monospace}
 .ln.ch{color:var(--amb);font-weight:700}
 .cb{all:unset;cursor:pointer;color:var(--amb);font-weight:700;border-bottom:1px dashed #ffb02088}
+.sbody{font-size:var(--fs,17px)}
+.sh4{font:400 15px "Secular One",sans-serif;color:var(--red);margin:14px 0 6px;letter-spacing:.3px}
+.sh4:first-child{margin-top:0}
+.gap{height:6px}
+.tx{color:var(--mute);font-size:.9em;margin:2px 0}
+.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0;position:relative}
+.br{border:1px solid var(--line);border-radius:8px;min-height:46px;display:flex;align-items:center;justify-content:space-around;gap:4px;padding:4px;background:#0c0b0a;transition:border-color .1s,background .1s}
+.br.now{border-color:var(--amb);background:#2a1d05}
+.bars .cb{font-size:1.15em;border:0}
+.rep{position:absolute;inset-inline-end:-2px;top:-12px;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 7px}
+.ly{line-height:1.25;margin:6px 0 10px}
+.sg{display:inline-flex;flex-direction:column;vertical-align:bottom;white-space:pre-wrap}
+.sg>b{min-height:1.35em;font-weight:700}
+.cb.now{background:var(--amb);color:#1a1205!important;border-radius:6px;padding:0 4px;border-bottom:0}
+.np{position:fixed;inset-inline:8px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:26;max-width:744px;margin:0 auto;background:#000;border:2px solid var(--red);border-radius:16px;padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto 76px auto;gap:10px;align-items:center;box-shadow:0 8px 30px #000c}
+.npn{font:400 42px/1 "Secular One",sans-serif;color:var(--amb);direction:ltr;text-align:start}
+.np .mdots{margin:0;gap:6px}.np .mdots i{width:14px;height:14px}
+#npDg .dg{width:76px}
 .rtl .ln.ch{direction:rtl;text-align:right}.rtl .ln.ch>span{direction:ltr;unicode-bidi:isolate}
 </style>
 <section class="view" id="v-song" hidden>
@@ -326,15 +344,22 @@ input[type=range]{width:100%;accent-color:var(--red);height:36px;margin:8px 0}
   <div class="cl" id="spC" style="margin-top:10px"></div>
   <div class="yt" id="spY"></div>
   <div class="tools">
-    <button id="spPlay">גלילה</button>
-    <div class="v"><button data-sp="-1" aria-label="לאט יותר">−</button><span id="spSp">מהירות 3</span><button data-sp="1" aria-label="מהר יותר">+</button></div>
+    <button class="big" id="spGo" style="flex:1 1 100%">נגן איתי</button>
+    <div class="v"><button data-sbpm="-5" aria-label="לאט יותר">−</button><span id="spBpm">80 BPM</span><button data-sbpm="5" aria-label="מהר יותר">+</button></div>
     <div class="v"><button data-trn="-1" aria-label="חצי טון למטה">−</button><span id="spTr">טון 0</span><button data-trn="1" aria-label="חצי טון למעלה">+</button></div>
+    <button id="spGtr" aria-pressed="false">גיטרה מלווה</button>
+    <div class="v"><button data-sp="-1" aria-label="גלילה איטית">−</button><span id="spSp">גלילה 3</span><button data-sp="1" aria-label="גלילה מהירה">+</button></div>
     <div class="v"><button data-fs="-1">א−</button><button data-fs="1">א+</button></div>
-    <button id="spFlip" aria-pressed="false">יישור עברית</button>
-    <button data-jamsong>ג'אם</button>
+    <button id="spFlip" aria-pressed="false">היפוך אקורדים בעברית</button>
   </div>
   <div class="sbody" id="spS"></div>
   <button class="fab" id="spFab" aria-pressed="false">גלילה</button>
+  <div class="np" id="np" hidden>
+    <div><div class="npn" id="npNow">–</div><div class="jnx">הבא: <b id="npNx">–</b></div></div>
+    <div><div class="mdots" id="npDots"><i></i><i></i><i></i><i></i></div></div>
+    <div id="npDg"></div>
+    <button class="x" id="npStop" aria-label="עצור">■</button>
+  </div>
 </section>
 
 </main>
@@ -370,7 +395,7 @@ nav .led{width:6px;height:6px}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const KEY='shoham-guitar-v1', VER='1.1';
+const KEY='shoham-guitar-v1', VER='1.2';
 let S={done:{},log:{},hist:{},tone:'clean'};
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(S,r);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -409,6 +434,7 @@ add('Asus2','Asus2','לה sus2','x02200','x01200','color','A בלי האצבע �
 add('Dsus2','Dsus2','רה sus2','xx0230','xx0130','color','D בלי האצבע על המיתר הדק.');
 add('Dsus4','Dsus4','רה sus4','xx0233','xx0134','color','D עם זרת על פרט 3. מחליפים D↔Dsus4 לקישוט.');
 add('Asus4','Asus4','לה sus4','x02230','x01230','color','A עם אצבע על פרט 3 במיתר 2.');
+add('A7sus4','A7sus4','לה 7sus4','x02030','x02030','color','A פתוח עם שתי אצבעות. הצליל של Wonderwall.');
 add('Fmaj7','Fmaj7','פה מז׳ור 7','xx3210','xx3210','color','הכנה טבעית ל-F. מנגנים 4 מיתרים.');
 add('Fe','F קל','פה – גרסה קלה','xx3211','xx3211','barre','אצבע 1 שוכבת על שני המיתרים הדקים. השלב שלפני ברה מלא.',{f:1,a:4,z:5});
 add('F','F','פה – ברה מלא','133211','134211','barre','אצבע 1 שוכבת על כל המיתרים בפרט 1, צמוד לפרט. האגודל מאחורי הצוואר. בהתחלה זה קשה לכולם – זה נורמלי.',{f:1,a:0,z:5});
@@ -697,18 +723,109 @@ function known(){
 }
 
 /* ---------- שירים ---------- */
-const DEMO=[
- {id:'d1',demo:1,name:"Knockin' on Heaven's Door",artist:'Bob Dylan',bpm:68,capo:0,yt:'',flip:false,tr:0,
-  text:"מבנה האקורדים – את המילים מדביקים מ-Tab4u או מ-Ultimate Guitar\n\nבית\nG      D      Am     Am\nG      D      C      C\n\nפזמון\nG      D      Am     Am\nG      D      C      C"},
- {id:'d2',demo:1,name:'Bad Moon Rising',artist:'Creedence Clearwater Revival',bpm:90,capo:0,yt:'',flip:false,tr:0,
-  text:"מבנה האקורדים\n\nבית\nD      A   G   D\nD      A   G   D\n\nפזמון\nG      G   D   D\nA      G   D   D"},
- {id:'d3',demo:1,name:'ריף פאוור – תרגיל',artist:'תרגיל של האפליקציה',bpm:90,capo:0,yt:'',flip:false,tr:0,
-  text:"פאלם-מיוט, שמיניות למטה, דיסטורשן במגבר\n\nE5   E5   G5   A5\nE5   E5   C5   B5"}
+const HEB=/[֐-׿]/;
+const LIB=[
+ {id:'L-tlb',lang:'en',name:'Three Little Birds',artist:'Bob Marley',bpm:74,bpc:4,style:'reggae',
+  text:"# פזמון\nA | A | D | A\nA | A | D | A\n# בית\nA | E | A | D\nA | E | D | A\n# פזמון\nA | A | D | A\nA | A | D | A"},
+ {id:'L-stir',lang:'en',name:'Stir It Up',artist:'Bob Marley',bpm:73,bpc:4,style:'reggae',
+  text:"# כל השיר – אותו רצף חוזר\nA | D | E | D x4"},
+ {id:'L-nwnc',lang:'en',name:'No Woman, No Cry',artist:'Bob Marley',bpm:78,bpc:4,style:'reggae',
+  text:"# פזמון\nC | G | Am | F\nC | G | Am | F\n# בית\nC | G | Am | F\nC | F | C | G\n# טיפ\nF קשה? מנגנים F קל (שבוע 7 במסלול)."},
+ {id:'L-knock',lang:'en',name:"Knockin' on Heaven's Door",artist:'Bob Dylan',bpm:69,bpc:4,style:'ballad',
+  text:"# בית\nG | D | Am | Am\nG | D | C | C\n# פזמון\nG | D | Am | Am\nG | D | C | C"},
+ {id:'L-zombie',lang:'en',name:'Zombie',artist:'The Cranberries',bpm:84,bpc:4,style:'rock',
+  text:"# כל השיר – אותו רצף חוזר\nEm | C | G | D x4\n# טיפ\nבחשמלית עם דיסטורשן זה עובד מצוין גם כפאוור-קורדים: E5 C5 G5 D5"},
+ {id:'L-blvd',lang:'en',name:'Boulevard of Broken Dreams',artist:'Green Day',bpm:84,bpc:4,style:'rock',
+  text:"# בית\nEm | G | D | A x4\n# פזמון\nC | G | D | Em x3\nC | G | D | D"},
+ {id:'L-alabama',lang:'en',name:'Sweet Home Alabama',artist:'Lynyrd Skynyrd',bpm:98,bpc:4,style:'rock',
+  text:"# כל השיר – אותו רצף חוזר\nD | C | G | G x4"},
+ {id:'L-standby',lang:'en',name:'Stand By Me',artist:'Ben E. King',bpm:118,bpc:4,style:'pop',
+  text:"# בית ופזמון\nG | G | Em | Em\nC | D | G | G"},
+ {id:'L-bmr',lang:'en',name:'Bad Moon Rising',artist:'Creedence Clearwater Revival',bpm:90,bpc:4,style:'pop',
+  text:"# בית\nD | A G | D | D x2\n# פזמון\nG | G | D | D\nA | G | D | D"},
+ {id:'L-wonder',lang:'en',name:'Wonderwall',artist:'Oasis',bpm:87,bpc:4,style:'pop',capo:2,
+  text:"# בית\nEm7 | G | Dsus4 | A7sus4 x4\n# לפני הפזמון\nCadd9 | Dsus4 | Em7 | Em7 x3\nCadd9 | Dsus4 | A7sus4 | A7sus4\n# פזמון\nCadd9 | Em7 | G | Em7 x3"},
+ {id:'L-hila',lang:'he',name:'היא לא יודעת מה עובר עליי',artist:'שלמה ארצי',bpm:88,bpc:4,style:'ballad',
+  text:"# בית\nEm C Em\nC D7 G\nC Em\nAm B7 Em\n# פזמון – פתיחה\nC D7 G"},
+ {id:'L-bmilim',lang:'he',name:'במילים אחרות',artist:'אביב גפן',bpm:100,bpc:4,style:'rock',
+  text:"# פתיחה\nG\n# בית\nG | C | A7 | G\nG | C | A7 | G\nG | C | A7 | G\nG | C G | D | Em\n# פזמון\nA | C\nDsus4 | Em | C | G x2"},
+ {id:'L-amen',lang:'he',name:'אמן על הילדים',artist:'חנן בן ארי',bpm:80,bpc:4,style:'pop',capo:1,
+  text:"# בית\nAm | Dm\nAm | Dm\nAm | Dm\nE | Dm\nAm | Dm | C\nAm\nE | Dm\nAm | Dm\n# פזמון – פתיחה\nAm | Dm x2"},
+ {id:'L-riff',lang:'en',name:'ריף פאוור – תרגיל',artist:'תרגיל של האפליקציה',bpm:90,bpc:4,style:'rock',
+  text:"# פאלם-מיוט, שמיניות למטה, דיסטורשן\nE5 | E5 | G5 | A5\nE5 | E5 | C5 | B5"}
 ];
-if(!Array.isArray(S.songs))S.songs=DEMO.map(x=>Object.assign({},x));
 let sFil='all',curSong=S.cur||null;
-const getSong=id=>S.songs.find(x=>x.id===id);
+const getSong=id=>(S.songs||[]).find(x=>x.id===id);
 const enc=encodeURIComponent;
+function syncLib(){
+  if(!Array.isArray(S.songs))S.songs=[];S.hide=S.hide||[];
+  S.songs=S.songs.filter(x=>!(x.demo&&!x.edited));
+  LIB.forEach(L=>{if(S.hide.includes(L.id))return;const ex=getSong(L.id);
+    if(!ex)S.songs.push(Object.assign({tr:0,yt:'',capo:0},L,{lib:1}));
+    else if(!ex.edited){const keep={tr:ex.tr,yt:ex.yt,flip:ex.flip};Object.assign(ex,L,{lib:1},keep);}});
+}
+syncLib();save();
+
+/* פענוח שיר: שורות אקורדים, תיבות, אקורדים מעל מילים, [C] בתוך מילים */
+function pairLine(cl,ly,rev){
+  const toks=[...cl.matchAll(/\S+/g)].map(m=>({c:m[0].replace(/^\(|\)$/g,''),i:m.index})).filter(o=>isChord(o.c));
+  const L=ly.replace(/\s+$/,''),m=L.length,W=Math.max(cl.replace(/\s+$/,'').length,1),heb=HEB.test(L);
+  const ins=toks.map((o,k)=>{let pos;
+    if(!heb)pos=Math.min(o.i,m);
+    else{let f=(o.i+o.c.length/2)/W;if(rev)f=1-f;pos=Math.round(f*m);}
+    pos=Math.max(0,Math.min(m,pos));while(pos>0&&pos<m&&L[pos-1]!==' ')pos--;
+    return {c:o.c,pos,k};}).sort((a,b)=>a.pos-b.pos||a.k-b.k);
+  const segs=[];if(!ins.length)return [{c:null,x:L}];
+  if(ins[0].pos>0)segs.push({c:null,x:L.slice(0,ins[0].pos)});
+  ins.forEach((o,j)=>segs.push({c:o.c,x:L.slice(o.pos,j+1<ins.length?ins[j+1].pos:m)}));
+  return segs;
+}
+function inlineLine(l){
+  const segs=[];let last=0,cur=null;
+  l.replace(/\[([^\]\s]+)\]/g,(mm,c,i)=>{if(!isChord(c))return mm;const x=l.slice(last,i);if(x||cur)segs.push({c:cur,x});cur=c;last=i+mm.length;return mm;});
+  segs.push({c:cur,x:l.slice(last)});return segs;
+}
+const isHead=t=>t.startsWith('#')||(/^\[[^\]]+\]$/.test(t)&&!isChord(t.slice(1,-1)))||/^(בית|פזמון|מעבר|פתיחה|סיום|גשר|Verse|Chorus|Intro|Outro|Bridge|Pre-?Chorus)[^a-z]*\d*\s*:?\s*$/i.test(t);
+function parseSong(text,bpc,rev){
+  const lines=String(text||'').replace(/\r/g,'').split('\n'),out=[];
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i],t=l.trim();
+    if(!t){out.push({t:'gap'});continue;}
+    if(isHead(t)){out.push({t:'h',x:t.replace(/^#+\s*/,'').replace(/^\[|\]$/g,'').replace(/:$/,'')});continue;}
+    if(isChordLine(l)){
+      const rm=t.match(/(?:^|\s)[x×](\d+)(?:\s|$)|(?:^|\s)(\d+)[x×](?:\s|$)/i),R=rm?+(rm[1]||rm[2]):1;
+      let bars=null;
+      if(t.includes('|'))bars=t.split('|').map(b=>b.trim().split(/\s+/).map(x=>x.replace(/^\(|\)$/g,'')).filter(x=>x&&isChord(x))).filter(b=>b.length).map(cs=>({cs,beats:4}));
+      const nx=lines[i+1];
+      if(!bars&&nx!==undefined&&nx.trim()&&!isChordLine(nx)&&!isHead(nx.trim())){out.push({t:'ly',segs:pairLine(l,nx,rev),rtl:HEB.test(nx)});i++;continue;}
+      if(!bars)bars=t.split(/\s+/).map(x=>x.replace(/^\(|\)$/g,'')).filter(isChord).map(c=>({cs:[c],beats:bpc}));
+      out.push({t:'bars',bars,R});continue;
+    }
+    if(/\[[^\]\s]+\]/.test(l)&&inlineLine(l).some(s=>s.c)){out.push({t:'ly',segs:inlineLine(l),rtl:HEB.test(l)});continue;}
+    out.push({t:'tx',x:l,rtl:HEB.test(l)});
+  }
+  return out;
+}
+function buildSong(s){
+  const n=s.tr||0,bpc=s.bpc||4,seq=[];let k=0;
+  const html=parseSong(s.text,bpc,!!s.flip).map(b=>{
+    if(b.t==='gap')return '<div class="gap"></div>';
+    if(b.t==='h')return `<h4 class="sh4">${esc(b.x)}</h4>`;
+    if(b.t==='tx')return `<div class="tx" dir="${b.rtl?'rtl':'ltr'}">${esc(b.x)}</div>`;
+    if(b.t==='bars'){const st=seq.length;
+      const cells=b.bars.map(bar=>`<div class="br">${bar.cs.map(c=>{const cc=trc(c,n),i=k++;seq.push({c:cc,beats:bar.beats/bar.cs.length,i});return `<button class="cb" data-cn="${esc(cc)}" data-i="${i}">${esc(cc)}</button>`;}).join('')}</div>`).join('');
+      const one=seq.slice(st);for(let r=1;r<b.R;r++)one.forEach(x=>seq.push(Object.assign({},x)));
+      return `<div class="bars" dir="ltr">${cells}${b.R>1?`<span class="rep">×${b.R}</span>`:''}</div>`;}
+    return `<div class="ly" dir="${b.rtl?'rtl':'ltr'}">${b.segs.map(sg=>{
+      if(!sg.c)return sg.x?`<span class="sg"><b>&nbsp;</b><span>${esc(sg.x)}</span></span>`:'';
+      const cc=trc(sg.c,n),i=k++;seq.push({c:cc,beats:bpc,i});
+      return `<span class="sg"><b><button class="cb" data-cn="${esc(cc)}" data-i="${i}">${esc(cc)}</button></b><span>${sg.x?esc(sg.x):'&nbsp;'}</span></span>`;}).join('')}</div>`;
+  }).join('');
+  return {html,seq,hebPairs:/[֐-׿]/.test(s.text||'')};
+}
+const songChords=s=>uniq(buildSong(s).seq.map(x=>x.c));
+function chordWeek(c){const b=c.split('/')[0];for(let w=0;w<W.length;w++){const all=[...W[w].ch,...W[w].pr.flat()].map(k=>CH[k].n);if(all.includes(b)||(b==='F'&&all.includes('F קל')))return w;}return -1;}
+
 $('#sqf').addEventListener('submit',e=>{
   e.preventDefault();const q=$('#sq').value.trim();if(!q){$('#sres').innerHTML='';return;}
   $('#sres').innerHTML=`<div class="links">
@@ -716,22 +833,26 @@ $('#sqf').addEventListener('submit',e=>{
     <a href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${enc(q)}" target="_blank" rel="noopener">Ultimate Guitar</a>
     <a href="https://chordify.net/search/${enc(q)}" target="_blank" rel="noopener">Chordify</a>
     <a href="https://www.youtube.com/results?search_query=${enc(q+' guitar lesson')}" target="_blank" rel="noopener">שיעור ביוטיוב</a></div>
-    <div class="hint"><b>איך ממשיכים:</b> פותחים את השיר באתר, מסמנים ומעתיקים את האקורדים והמילים, חוזרים לכאן ולוחצים:
+    <div class="hint"><b>איך מכניסים שיר:</b> ב-Ultimate Guitar מסמנים ומעתיקים. ב-Tab4u ההעתקה חסומה – מצלמים מסך, פותחים בגלריה, לוחצים על אייקון ה-T (חילוץ טקסט), "בחר הכול" ← "העתק". ואז:
     <button class="big" style="margin-top:10px" data-newsong="${esc(q)}">הוסף את "${esc(q)}"</button></div>`;
 });
 function renderSongs(){
   const K=known();
-  $('#sFil').innerHTML=[['all','כל השירים'],['can','אני כבר יכול לנגן']].map(([k,n])=>`<button class="chip" data-sf="${k}" aria-pressed="${sFil===k}">${n}</button>`).join('');
-  const list=S.songs.map(s=>{const cs=uniq(chordSeq(s.text,s.tr||0)).map(c=>c.split('/')[0]);const miss=uniq(cs.filter(c=>!K.has(c)));return {s,cs:uniq(cs),miss};})
-    .filter(x=>sFil==='all'||(x.cs.length&&!x.miss.length));
-  $('#sList').innerHTML=list.length?list.map(({s,cs,miss})=>`<button class="song" data-song="${esc(s.id)}">
-    <b>${esc(s.name)}</b><span class="ar">${esc(s.artist||'')}${s.demo?' · דוגמה':''}</span>
-    <span class="cl">${cs.map(c=>`<i class="${K.has(c)?'k':''}">${esc(c)}</i>`).join('')}</span>
-    ${cs.length?(miss.length?`<span class="badge no">חסרים: ${esc(miss.slice(0,4).join(' '))}</span>`:'<span class="badge">אפשר לנגן עכשיו</span>'):'<span class="badge no">לא זוהו אקורדים</span>'}
-  </button>`).join(''):`<div class="empty">${sFil==='can'?'עוד אין שיר שכל האקורדים שלו כבר נלמדו. כל שבוע במסלול פותח עוד שירים.':'אין שירים עדיין. חפשו שיר למעלה.'}</div>`;
+  $('#sFil').innerHTML=[['all','הכול'],['can','אני יכול לנגן'],['he','עברית'],['en','לועזית'],['mine','שלי']].map(([k,n])=>`<button class="chip" data-sf="${k}" aria-pressed="${sFil===k}">${n}</button>`).join('');
+  const list=S.songs.map(s=>{const cs=songChords(s),base=uniq(cs.map(c=>c.split('/')[0])),miss=base.filter(c=>!K.has(c));
+      const lang=s.lang||(HEB.test(s.name+' '+(s.artist||''))?'he':'en');return {s,cs,miss,lang};})
+    .filter(x=>sFil==='all'||(sFil==='can'&&x.cs.length&&!x.miss.length)||(sFil===x.lang)||(sFil==='mine'&&!x.s.lib))
+    .sort((a,b)=>(a.s.lib?1:0)-(b.s.lib?1:0)||a.miss.length-b.miss.length);
+  $('#sList').innerHTML=list.length?list.map(({s,cs,miss})=>{
+    const wk=miss.length?Math.max(...miss.map(chordWeek)):-1;
+    const badge=!cs.length?'<span class="badge no">לא זוהו אקורדים</span>':!miss.length?'<span class="badge">אפשר לנגן עכשיו</span>':`<span class="badge no">חסרים: ${esc(miss.slice(0,4).join(' '))}${wk>=0?' · נפתח בשבוע '+(wk+1):''}</span>`;
+    return `<button class="song" data-song="${esc(s.id)}"><b>${esc(s.name)}</b><span class="ar">${esc(s.artist||'')}${s.capo?' · קאפו '+s.capo:''}</span>
+    <span class="cl">${cs.slice(0,10).map(c=>`<i class="${K.has(c.split('/')[0])?'k':''}">${esc(c)}</i>`).join('')}</span>${badge}</button>`;}).join('')
+    :`<div class="empty">${sFil==='can'?'עוד אין שיר שכל האקורדים שלו כבר נלמדו. כל שבוע במסלול פותח עוד שירים.':sFil==='mine'?'עוד לא הוספת שירים משלך. מחפשים שיר למעלה.':'אין שירים כאן.'}</div>`;
 }
+const SEL=(id,opts,v)=>`<select class="inp" id="${id}">${opts.map(([k,n])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${n}</option>`).join('')}</select>`;
 function editSong(id,q){
-  const s=id?getSong(id):{name:q||'',artist:'',yt:'',bpm:80,capo:0,text:''};
+  const s=id?getSong(id):{name:q||'',artist:'',yt:'',bpm:80,capo:0,text:'',style:'pop',bpc:4};
   if(!s)return;
   $('#sheet').innerHTML=`<div class="hd"><h3 style="font-size:26px">${id?'עריכת שיר':'שיר חדש'}</h3><button class="x" data-close aria-label="סגור">×</button></div>
   <div style="display:grid;gap:10px;margin-top:12px">
@@ -741,9 +862,12 @@ function editSong(id,q){
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
       <label class="lbl">BPM<input class="inp" id="eB" type="number" min="40" max="200" value="${+s.bpm||80}"></label>
       <label class="lbl">קאפו בפרט<input class="inp" id="eC" type="number" min="0" max="9" value="${+s.capo||0}"></label>
+      <label class="lbl">ליווי<br>${SEL('eS',Object.entries(JST).map(([k,v])=>[k,v.n]),s.style||'pop')}</label>
+      <label class="lbl">פעמות לאקורד (בשורות עם מילים)<br>${SEL('eP',[[2,'2 – חצי תיבה'],[4,'4 – תיבה'],[8,'8 – שתי תיבות']],s.bpc||4)}</label>
     </div>
     <textarea class="inp" id="eT" dir="auto" wrap="off" spellcheck="false" style="white-space:pre;overflow-x:auto;min-height:240px;padding:10px;font:15px/1.5 'Courier New',monospace" placeholder="מדביקים כאן את האקורדים והמילים">${esc(s.text||'')}</textarea>
     <div class="lbl" id="eD"></div>
+    <details class="tip"><summary>טיפים לכתיבה ידנית</summary>"# בית" – כותרת. "G | D | Am | C" – תיבות (כל תיבה 4 פעמות). "x4" – חזרה. אפשר גם אקורד בתוך המילים: [G]מילה.</details>
     <button class="big" data-savesong="${esc(id||'')}">שמור</button>
     ${id?`<button class="ghost" data-delsong="${esc(id)}">מחק שיר</button>`:''}
   </div>`;
@@ -755,45 +879,36 @@ function saveSong(id){
   const name=$('#eN').value.trim();if(!name){$('#eN').focus();$('#eN').placeholder='צריך שם לשיר';return;}
   const text=$('#eT').value;
   let s=id?getSong(id):null;
-  if(!s){s={id:'s'+Date.now(),tr:0,flip:text.split('\n').some(l=>!isChordLine(l)&&/[֐-׿]/.test(l))};S.songs.unshift(s);}
-  Object.assign(s,{name,artist:$('#eA').value.trim(),yt:$('#eY').value.trim(),bpm:Math.max(40,Math.min(200,+$('#eB').value||80)),capo:Math.max(0,Math.min(9,+$('#eC').value||0)),text});
+  if(!s){s={id:'s'+Date.now(),tr:0,flip:HEB.test(text)};S.songs.unshift(s);}
+  Object.assign(s,{name,artist:$('#eA').value.trim(),yt:$('#eY').value.trim(),bpm:Math.max(40,Math.min(200,+$('#eB').value||80)),capo:Math.max(0,Math.min(9,+$('#eC').value||0)),style:$('#eS').value,bpc:+$('#eP').value||4,text,edited:1});
   delete s.demo;save();closeModal();openSong(s.id);
 }
 let delT=0;
 function delSong(id,btn){
   if(Date.now()-delT>4000){delT=Date.now();btn.textContent='בטוח? לחיצה נוספת מוחקת';return;}
+  const s=getSong(id);if(s&&s.lib){S.hide=S.hide||[];S.hide.push(id);}
   S.songs=S.songs.filter(x=>x.id!==id);if(curSong===id){curSong=null;S.cur=null;}save();closeModal();location.hash='songs';renderSongs();
 }
 function openSong(id){curSong=id;S.cur=id;save();if(location.hash==='#song')renderSong();else location.hash='song';}
 
 /* נגן שיר */
-let scOn=false,scLast=0,scAcc=0;
-const fsz=()=>S.fs||16;
+let scOn=false,scLast=0,scAcc=0,songSeq=[];
+const fsz=()=>S.fs||17;
 function renderSong(){
   const s=getSong(curSong);if(!s){location.hash='songs';return;}
-  const n=s.tr||0,K=known();
+  const n=s.tr||0,K=known(),B=buildSong(s);songSeq=B.seq;
   $('#spN').textContent=s.name;
-  $('#spA').textContent=[s.artist,s.capo?'קאפו בפרט '+s.capo:'',s.bpm?s.bpm+' BPM':''].filter(Boolean).join(' · ');
-  const cs=uniq(chordSeq(s.text,n));
+  $('#spA').textContent=[s.artist,s.capo?'קאפו בפרט '+s.capo:''].filter(Boolean).join(' · ');
+  const cs=uniq(B.seq.map(x=>x.c));
   $('#spC').innerHTML=cs.map(c=>`<button class="${K.has(c.split('/')[0])?'k':''}" data-cn="${esc(c)}">${esc(c)}</button>`).join('');
   $('#spTr').textContent='טון '+(n>0?'+':'')+n;
-  $('#spSp').textContent='מהירות '+(S.scSp||3);
-  $('#spFlip').setAttribute('aria-pressed',!!s.flip);
+  $('#spBpm').textContent=(s.bpm||80)+' BPM';
+  $('#spSp').textContent='גלילה '+(S.scSp||3);
+  $('#spGtr').setAttribute('aria-pressed',String(!!S.gtr));
+  $('#spFlip').hidden=!B.hebPairs;$('#spFlip').setAttribute('aria-pressed',String(!!s.flip));
   $('#spS').style.setProperty('--fs',fsz()+'px');
-  const lines=String(s.text||'').replace(/\r/g,'').split('\n');
-  const Wd=Math.max(0,...lines.map(l=>l.length));
-  $('#spS').classList.toggle('rtl',!!s.flip);
-  $('#spS').innerHTML=lines.map(l=>{
-    if(isChordLine(l)){
-      const toks=[];l.replace(/\S+/g,(t,i)=>{toks.push({t,i});return t;});
-      let base=l;
-      if(s.flip){const arr=Array(Wd).fill(' ');toks.forEach(o=>{const j=Math.max(0,Wd-o.i-o.t.length);for(let k=0;k<o.t.length;k++)arr[j+k]=o.t[k];});base=arr.join('');}
-      const inner=base.replace(/[^\s]+/g,t=>{const c=t.replace(/^\(|\)$/g,'');return isChord(c)?`<button class="cb" data-cn="${esc(trc(c,n))}">${esc(trc(c,n))}</button>`:esc(t);});
-      return s.flip?`<div class="ln ch"><span>${inner}</span></div>`:`<div class="ln ch" dir="ltr">${inner}</div>`;
-    }
-    const h=esc(l).replace(/\[([^\]\s]+)\]/g,(m,c)=>isChord(c)?`<button class="cb" data-cn="${esc(trc(c,n))}">[${esc(trc(c,n))}]</button>`:m);
-    return `<div class="ln" dir="${s.flip?'rtl':'auto'}">${h||' '}</div>`;
-  }).join('');
+  $('#spS').innerHTML=B.html||'<div class="empty">אין עדיין תוכן. לוחצים "עריכה" ומדביקים אקורדים.</div>';
+  $('#spGo').disabled=!B.seq.length;
   renderYT(s);
 }
 function scStep(ts){
@@ -803,12 +918,15 @@ function scStep(ts){
   if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){scStop();return;}
   requestAnimationFrame(scStep);
 }
-function scSet(on){scOn=on;['#spPlay','#spFab'].forEach(q=>{$(q).textContent=on?'עצור':'גלילה';$(q).setAttribute('aria-pressed',String(on));});}
-function scStart(){scSet(true);scLast=0;scAcc=0;requestAnimationFrame(scStep);}
+function scSet(on){scOn=on;$('#spFab').textContent=on?'עצור':'גלילה';$('#spFab').setAttribute('aria-pressed',String(on));}
+function scStart(){if(pOn)return;scSet(true);scLast=0;scAcc=0;requestAnimationFrame(scStep);}
 function scStop(){scSet(false);}
-$('#spPlay').addEventListener('click',()=>scOn?scStop():scStart());
 $('#spFab').addEventListener('click',()=>scOn?scStop():scStart());
 $('#spFlip').addEventListener('click',()=>{const s=getSong(curSong);if(!s)return;s.flip=!s.flip;save();renderSong();});
+$('#spGtr').addEventListener('click',()=>{S.gtr=!S.gtr;save();$('#spGtr').setAttribute('aria-pressed',String(!!S.gtr));$('#jGtr').checked=!!S.gtr;});
+$('#spGo').addEventListener('click',()=>pOn&&pMode==='song'?pStop():songPlay());
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sbpm]');if(!b)return;const s=getSong(curSong);if(!s)return;
+  s.bpm=Math.max(40,Math.min(200,(s.bpm||80)+(+b.dataset.sbpm)));save();$('#spBpm').textContent=s.bpm+' BPM';});
 
 /* יוטיוב */
 let ytP=null,abA=null,abB=null,abT=null,ytVid=null;
@@ -841,15 +959,19 @@ function renderYT(s){
 }
 const ytT=()=>{try{return ytP.getCurrentTime();}catch(e){return null;}};
 
-/* ---------- ג'אם ---------- */
+/* ---------- מנוע ליווי: ג'אם ו"נגן איתי" ---------- */
 const JST={rock:{n:'רוק',k:[1,0,0,0,1,0,0,0],s:[0,0,1,0,0,0,1,0],h:[1,1,1,1,1,1,1,1],b:[1,1,1,1,1,1,1,1]},
   pop:{n:'פופ',k:[1,0,0,1,1,0,0,0],s:[0,0,1,0,0,0,1,0],h:[1,1,1,1,1,1,1,1],b:[1,0,0,1,1,0,1,0]},
-  ballad:{n:'בלדה',k:[1,0,0,0,0,0,0,0],s:[0,0,0,0,1,0,0,0],h:[1,0,1,0,1,0,1,0],b:[1,0,0,0,1,0,0,0]}};
-let jStyle='rock',jBars=1,jOn=false,jNext=0,jStep=0,jTimer,jProg=[],noiseB=null;
+  ballad:{n:'בלדה',k:[1,0,0,0,0,0,0,0],s:[0,0,0,0,1,0,0,0],h:[1,0,1,0,1,0,1,0],b:[1,0,0,0,1,0,0,0]},
+  reggae:{n:'רגאיי',k:[0,0,0,0,1,0,0,0],s:[0,0,0,0,1,0,0,0],h:[1,1,1,1,1,1,1,1],b:[1,0,0,1,0,0,1,0],g:[2,6]}};
+let jStyle='rock',jBars=1,noiseB=null;
+let pOn=false,pMode=null,pSeq=[],pItem=[],pStart=[],pTotal=0,pLoop=false,pNext=0,pStep=0,pTimer,pStyle='rock',pLastI=-1;
 function renderJamOpts(){
   $('#jStyles').innerHTML=Object.entries(JST).map(([k,v])=>`<button class="chip" data-js="${k}" aria-pressed="${jStyle===k}">${v.n}</button>`).join('');
   $('#jBarsC').innerHTML=[1,2].map(b=>`<button class="chip" data-jb="${b}" aria-pressed="${jBars===b}">${b===1?'תיבה לכל אקורד':'2 תיבות לכל אקורד'}</button>`).join('');
+  $('#jGtr').checked=!!S.gtr;
 }
+$('#jGtr').addEventListener('change',e=>{S.gtr=e.target.checked;save();});
 function noise(){if(noiseB)return noiseB;const len=Math.floor(ac.sampleRate*.4);noiseB=ac.createBuffer(1,len,ac.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;return noiseB;}
 function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(master);o.start(t);o.stop(t+.3);}
 function hit(t,hp,gain,dur){const s=ac.createBufferSource();s.buffer=noise();const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=ac.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02);}
@@ -862,38 +984,70 @@ function bass(ch,t,dur){
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.32,t+.01);g.gain.exponentialRampToValueAtTime(.12,t+dur*.8);g.gain.linearRampToValueAtTime(.0001,t+dur*.98);
   o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+dur);
 }
-function jVis(s,ci){
-  if(!jOn)return;
-  const e=s%8;
-  if(s<0){$('#jNow').textContent=String(4+Math.floor(s/2));$('#jNx').textContent=jProg[0];return;}
-  if(e===0){const nx=jProg[(Math.floor(Math.floor(s/8)/jBars)+1)%jProg.length];
-    $('#jNow').textContent=jProg[ci];$('#jNx').textContent=nx;const c=findChord(jProg[ci]);$('#jDg').innerHTML=c?diag(c):'';}
-  if(e%2===0)$$('#jDots i').forEach((d,i)=>d.className=i===e/2?'on'+(i===0?' a':''):'');
-}
-function jSched(){
-  const P=JST[jStyle];
-  while(jNext<ac.currentTime+.12){
-    const st=jStep,t=jNext,s=st-8;
-    if(s<0){if(st%2===0)click(t,st===0?2:1);}
-    else{const e=s%8,ci=Math.floor(Math.floor(s/8)/jBars)%jProg.length,ch=jProg[ci];
-      if(P.k[e])kick(t);if(P.s[e])snare(t);if(P.h[e])hat(t);if(P.b[e])bass(ch,t,30/mBpm*.95);
-      if(e===0&&$('#jGtr').checked){const c=findChord(ch);if(c)strum(c,false,t);}
-      setTimeout(()=>jVis(s,ci),Math.max(0,(t-ac.currentTime)*1000));}
-    if(s<0)setTimeout(()=>jVis(s,0),Math.max(0,(t-ac.currentTime)*1000));
-    jNext+=30/mBpm;jStep++;
+const pBpm=()=>pMode==='song'?((getSong(curSong)||{}).bpm||80):mBpm;
+const at=(fn,t)=>setTimeout(fn,Math.max(0,(t-ac.currentTime)*1000));
+function pLoad(seq){pSeq=seq;pItem=[];pStart=[];let t=0;seq.forEach((x,i)=>{const n=Math.max(1,Math.round(x.beats*2));pStart.push(t);for(let j=0;j<n;j++)pItem.push(i);t+=n;});pTotal=t;}
+function pSched(){
+  const St=JST[pStyle]||JST.pop;
+  while(pOn&&pNext<ac.currentTime+.12){
+    const st=pStep,t=pNext,s=st-8;
+    if(s<0){if(st%2===0){click(t,st===0?2:1);const c=4-st/2;at(()=>pUI({count:c}),t);}}
+    else{
+      let ss=s;
+      if(ss>=pTotal){if(pLoop)ss=ss%pTotal;else{at(()=>pStop(true),t);pOn=false;break;}}
+      const e=ss%8,idx=pItem[ss],it=pSeq[idx];
+      if(St.k[e])kick(t);if(St.s[e])snare(t);if(St.h[e])hat(t);if(St.b[e])bass(it.c,t,30/pBpm()*.95);
+      if(S.gtr){const go=St.g?St.g.includes(e):pStart[idx]===ss;if(go){const c=findChord(it.c);if(c)strum(c,false,t);}}
+      if(pStart[idx]===ss)at(()=>pUI({idx}),t);
+      if(e%2===0)at(()=>pUI({beat:e/2}),t);
+    }
+    pNext+=30/pBpm();pStep++;
   }
-  jTimer=setTimeout(jSched,25);
+  if(pOn)pTimer=setTimeout(pSched,25);
 }
+function pUI(o){
+  if(!pOn)return;
+  const song=pMode==='song',now=song?'#npNow':'#jNow',nx=song?'#npNx':'#jNx',dg=song?'#npDg':'#jDg',dots=song?'#npDots i':'#jDots i';
+  if(o.count!==undefined){$(now).textContent=String(o.count);$(nx).textContent=pSeq[0]?pSeq[0].c:'';$(dg).innerHTML='';return;}
+  if(o.beat!==undefined){$$(dots).forEach((d,i)=>d.className=i===o.beat?'on'+(i===0?' a':''):'');return;}
+  const it=pSeq[o.idx],nxt=pSeq[(o.idx+1)%pSeq.length];
+  $(now).textContent=it.c;$(nx).textContent=(o.idx+1<pSeq.length||pLoop)?nxt.c:'סוף';
+  const c=findChord(it.c);$(dg).innerHTML=c?diag(c):'';
+  if(song){
+    if(pLastI>=0)$$(`#spS [data-i="${pLastI}"]`).forEach(b=>{b.classList.remove('now');const br=b.closest('.br');br&&br.classList.remove('now');});
+    pLastI=it.i;const el=$(`#spS [data-i="${it.i}"]`);
+    if(el){el.classList.add('now');const br=el.closest('.br');br&&br.classList.add('now');
+      const r=el.getBoundingClientRect();if(r.top<130||r.bottom>window.innerHeight-230)window.scrollBy({top:r.top-window.innerHeight*.35,behavior:'smooth'});}
+  }
+}
+function pBegin(mode,seq,loop,style){
+  if(mOn)mStop();if(pOn)pStop();scStop();
+  if(!seq.length)return false;
+  A();pMode=mode;pLoop=loop;pStyle=style;pLoad(seq);pOn=true;pStep=0;pLastI=-1;pNext=ac.currentTime+.1;pSched();return true;
+}
+function pStop(ended){
+  clearTimeout(pTimer);const was=pMode;pOn=false;
+  if(was==='song'){$('#np').hidden=true;$('#spFab').hidden=false;$('#spGo').textContent=ended?'נגן שוב':'נגן איתי';$('#spGo').classList.remove('stop');
+    $$('#spS .now').forEach(x=>x.classList.remove('now'));}
+  if(was==='jam'){$('#jGo').textContent='התחל ג\'אם';$('#jGo').classList.remove('stop');$('#jBox').classList.remove('live');$$('#jDots i').forEach(d=>d.className='');$('#jMsg').textContent='';}
+  pMode=null;
+}
+function songPlay(){
+  const s=getSong(curSong);if(!s)return;
+  if(!pBegin('song',songSeq,false,s.style||'pop'))return;
+  $('#np').hidden=false;$('#spFab').hidden=true;$('#spGo').textContent='עצור';$('#spGo').classList.add('stop');
+}
+$('#npStop').addEventListener('click',()=>pStop());
 function jStart(){
-  jProg=$('#jProg').value.trim().split(/[\s,|]+/).filter(t=>isChord(t));
-  if(!jProg.length){$('#jMsg').textContent='כתבו רצף אקורדים, למשל: G D Am C';return;}
+  const prog=$('#jProg').value.trim().split(/[\s,|]+/).filter(t=>isChord(t));
+  if(!prog.length){$('#jMsg').textContent='כתבו רצף אקורדים, למשל: G D Am C';return;}
+  pBegin('jam',prog.map(c=>({c,beats:jBars*4})),true,jStyle);
   $('#jMsg').textContent='ספירה של תיבה אחת – ואז הלהקה נכנסת.';
-  if(mOn)mStop();A();jOn=true;jStep=0;jNext=ac.currentTime+.1;jSched();
   $('#jGo').textContent='עצור ג\'אם';$('#jGo').classList.add('stop');$('#jBox').classList.add('live');
 }
-function jStop(){clearTimeout(jTimer);jOn=false;$('#jGo').textContent='התחל ג\'אם';$('#jGo').classList.remove('stop');$('#jBox').classList.remove('live');$$('#jDots i').forEach(d=>d.className='');$('#jMsg').textContent='';}
-$('#jGo').addEventListener('click',()=>jOn?jStop():jStart());
-$('#mGo').addEventListener('click',()=>{if(jOn)jStop();},true);
+const jOnNow=()=>pOn&&pMode==='jam';
+$('#jGo').addEventListener('click',()=>jOnNow()?pStop():jStart());
+$('#mGo').addEventListener('click',()=>{if(pOn)pStop();},true);
 
 /* ---------- גיבוי ---------- */
 $('#bkOut').addEventListener('click',()=>{
@@ -933,7 +1087,7 @@ document.addEventListener('click',e=>{
   if(d.savesong!==undefined){saveSong(d.savesong||null);return;}
   if(d.delsong){delSong(d.delsong,t);return;}
   if(d.cn){const c=findChord(d.cn);if(c){openChord(c.k);A();strum(c,false);}else{$('#sheet').innerHTML=`<div class="hd"><h3>${esc(d.cn)}</h3><button class="x" data-close aria-label="סגור">×</button></div><p class="tip">לאקורד הזה עוד אין דיאגרמה באפליקציה. אפשר לנסות טרנספוזיציה (טון + או −) לסולם עם אקורדים מוכרים, או לחפש "${esc(d.cn)} chord" ביוטיוב.</p>`;$('#modal').hidden=false;}return;}
-  if(d.sp){S.scSp=Math.max(1,Math.min(10,(S.scSp||3)+(+d.sp)));save();$('#spSp').textContent='מהירות '+S.scSp;return;}
+  if(d.sp){S.scSp=Math.max(1,Math.min(10,(S.scSp||3)+(+d.sp)));save();$('#spSp').textContent='גלילה '+S.scSp;return;}
   if(d.trn){const so=getSong(curSong);if(so){so.tr=Math.max(-11,Math.min(11,(so.tr||0)+(+d.trn)));save();renderSong();}return;}
   if(d.fs){S.fs=Math.max(12,Math.min(26,fsz()+(+d.fs)*2));save();$('#spS').style.setProperty('--fs',S.fs+'px');return;}
   if(d.rate){try{ytP.setPlaybackRate(+d.rate);}catch(e){}$$('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',b===t));return;}
@@ -951,7 +1105,7 @@ function route(){
   let v=location.hash.slice(1);if(!VIEWS.includes(v))v='path';
   if(v==='song'&&!getSong(curSong))v='songs';
   if(v!=='tuner')tStop();
-  if(v!=='song'){scStop();ytKill();}
+  if(v!=='song'){scStop();ytKill();if(pOn&&pMode==='song')pStop();}
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   const nv=v==='song'?'songs':v;
   $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===nv?'page':'false'));
