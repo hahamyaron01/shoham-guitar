@@ -132,6 +132,7 @@ main{max-width:760px;margin:auto;padding:18px max(4vw,14px) calc(100px + env(saf
     <div class="chips" id="cFil"></div>
     <div class="chips" data-tonebox></div>
   </div>
+  <div class="hint" style="margin-top:12px"><b>חדש: בדיקת אקורד במיקרופון.</b> לוחצים על אקורד ← "בדוק אותי". האפליקציה מקשיבה ואומרת איזה מיתר לא נשמע נכון ולמה.</div>
   <div class="cgrid" id="cGrid"></div>
 </section>
 
@@ -386,6 +387,14 @@ input[type=range]{width:100%;accent-color:var(--red);height:36px;margin:8px 0}
 #npDg .dg{width:76px}
 .rtl .ln.ch{direction:rtl;text-align:right}
 body.playing main{padding-bottom:75vh}
+.ckwrap{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center}
+.ckstr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.ck{background:#000;border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 0}
+.ck b{display:block;font-size:18px}.ck small{font-size:10px;color:var(--mute)}
+.ck.cur{border-color:var(--amb);background:#2a1d05}.ck.ok{border-color:var(--grn);background:#0e2a19}.ck.bad{border-color:var(--red);background:#2a0d0b}.ck.x{opacity:.4}
+.ckbig{font:400 24px "Secular One",sans-serif;text-align:center;margin:12px 0 4px}.ckbig.ok{color:var(--grn)}.ckbig.near{color:var(--amb)}
+.ckmsg{min-height:48px;text-align:center}.ckmsg .ok{color:var(--grn)}.ckmsg .far{color:#ff8a80}.ckmsg div{text-align:start;margin:4px 0}
+.cklvl{height:8px;background:#000;border-radius:99px;overflow:hidden;margin-top:10px}.cklvl i{display:block;height:100%;width:0;background:var(--grn);transition:width .05s}
 .lyr{margin:0 0 12px}.lyr .tip{display:block;margin-top:6px;font-size:13px}
 .lnkb{all:unset;cursor:pointer;color:var(--amb);text-decoration:underline}
 #npDg .dg{width:58px}.npn{font-size:36px}.rtl .ln.ch>span{direction:ltr;unicode-bidi:isolate}
@@ -447,7 +456,7 @@ nav .led{width:6px;height:6px}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const KEY='shoham-guitar-v1', VER='2.0';
+const KEY='shoham-guitar-v1', VER='2.1';
 let S={done:{},log:{},hist:{},tone:'clean'};
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(S,r);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -614,10 +623,11 @@ function openChord(k){
   const c=CH[k];
   $('#sheet').innerHTML=`<div class="hd"><div><h3>${esc(c.n)}</h3><div class="he">${esc(c.he)}</div></div><button class="x" data-close aria-label="סגור">×</button></div>
   ${diag(c)}<div class="btns"><button class="big" data-play="${k}">נגן אקורד</button><button class="big stop" data-arp="${k}">מיתר-מיתר</button></div>
-  <div class="chips" data-tonebox style="margin-bottom:10px">${toneChips()}</div><p class="tip">${esc(c.tip)}</p>`;
+  <div class="chips" data-tonebox style="margin-bottom:10px">${toneChips()}</div><p class="tip">${esc(c.tip)}</p>
+  <div class="btns"><button class="ghost" data-check="${k}" data-mode="ss">בדוק אותי: מיתר-מיתר</button><button class="ghost" data-check="${k}" data-mode="qc">בדיקה מהירה</button></div>`;
   $('#modal').hidden=false; $('#sheet [data-play]').focus();
 }
-const closeModal=()=>{$('#modal').hidden=true;};
+const closeModal=()=>{$('#modal').hidden=true;if(typeof cmStop==='function')cmStop();};
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
@@ -1458,6 +1468,109 @@ document.addEventListener('click',e=>{
 function paintSeg(){const v=S.mseg||'rhy';$$('#mSeg [data-mseg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mseg===v)));$('#segRhy').hidden=v!=='rhy';$('#segMet').hidden=v!=='met';$('#jamSec').hidden=v!=='jam';if(v!=='rhy')rStop();}
 $('#mGo').addEventListener('click',()=>{if(rOn)rStop();},true);
 window.__rt={set:(i,b)=>{rCur=LES[i];rBpm=b;renderRhy();},begin:m=>rBegin(m),exp:()=>rExp,hit:t=>rHit(t),lat:()=>lat(),on:()=>rOn,mode:()=>rMode,now:()=>ac.currentTime,stream:()=>!!rStream,wk:()=>rWk,hits:()=>rHits.length,raw:()=>rHits.slice(0,6)};
+
+/* ---------- בדיקת אקורד במיקרופון ---------- */
+let cmS=null,cmSrc=null,cmAn=null,cmTd=null,cmFd=null,cmInt=null,cmMode=null,cmC=null,cmList=[],cmIdx=0,cmRes=[],cmOn=0,cmPit=[],cmAvg=.002,cmBusy=false,cmPeak=0;
+const pcName=pc=>NOTES[((pc%12)+12)%12];
+const strName=i=>`מיתר ${6-i} (${SN[i]})`;
+function cmTh(){return S.rsens?.004:.01;}
+async function cmStart(){
+  A();if(cmS)return true;
+  try{cmS=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  catch(e){$('#ckMsg').textContent='אין גישה למיקרופון. פותחים את האפליקציה מהכתובת שלה ומאשרים מיקרופון.';return false;}
+  cmSrc=ac.createMediaStreamSource(cmS);cmAn=ac.createAnalyser();cmAn.fftSize=16384;cmAn.smoothingTimeConstant=0;cmSrc.connect(cmAn);
+  cmTd=new Float32Array(cmAn.fftSize);cmFd=new Float32Array(cmAn.frequencyBinCount);
+  cmInt=setInterval(cmTick,40);return true;
+}
+function cmStop(){clearInterval(cmInt);cmInt=null;try{cmSrc&&cmSrc.disconnect();cmS&&cmS.getTracks().forEach(t=>t.stop());}catch(e){}cmS=cmSrc=cmAn=null;cmMode=null;}
+function cmRms(n){let s=0;const L=cmTd.length;for(let i=L-n;i<L;i++)s+=cmTd[i]*cmTd[i];return Math.sqrt(s/n);}
+/* ניתוח ספקטרום: עוצמה לינארית, בולטות הרמונית, זיהוי כמה צלילים עם סינון הרמוניות */
+let cmPre=null,cmPost=null,cmPostN=0,cmHist=[],cmPrevP=null;
+function specPow(){cmAn.getFloatFrequencyData(cmFd);const P=new Float32Array(cmFd.length);for(let k=0;k<P.length;k++){const d=cmFd[k];P[k]=d<-110?0:Math.pow(10,d/10);}return P;}
+const cmBin=()=>ac.sampleRate/cmAn.fftSize;
+function sal(P,bin,m){const f0=mtof(m);let s=0,v1=0,vmax=0;for(let h=1;h<=8;h++){const k=Math.round(f0*h/bin);if(k+2>=P.length)break;const v=Math.max(P[k-1],P[k],P[k+1]);if(h===1)v1=v;vmax=Math.max(vmax,v);s+=Math.sqrt(v)/Math.sqrt(h);}return v1<vmax*.02?s*.3:s;}
+function supp(P,bin,m){const f0=mtof(m);for(let h=1;h<=10;h++){const k=Math.round(f0*h/bin);for(let j=k-2;j<=k+2;j++)if(j>=0&&j<P.length)P[j]*=.03;}}
+function multiPitch(P,bin){const Q=P.slice(),out=[];let g=0;for(let m=38;m<=81;m++)g=Math.max(g,sal(P,bin,m));if(!g)return out;
+  for(let m=38;m<=81;m++){const v=sal(Q,bin,m);if(v>=g*.18&&v>=sal(Q,bin,m-1)&&v>=sal(Q,bin,m+1)){out.push({m,s:v/g});supp(Q,bin,m);}}return out;}
+function cmTick(){
+  if(!cmAn||cmBusy)return;cmAn.getFloatTimeDomainData(cmTd);
+  const r=cmRms(2048),t=ac.currentTime,th=cmTh(),P=specPow();
+  let flux=0;if(cmPrevP){const bin=cmBin(),k1=Math.ceil(60/bin),k2=Math.min(P.length,Math.floor(3000/bin));let a=0,b=0;for(let k=k1;k<k2;k++){const x=Math.sqrt(P[k]),y=Math.sqrt(cmPrevP[k]);a+=Math.max(0,x-y);b+=y;}flux=b?a/b:9;}
+  const onset=r>th&&t-cmOn>.3&&(r>cmAvg*2||flux>.55);cmAvg=cmAvg*.9+r*.1;
+  const prevP=cmPrevP;cmPrevP=P;if(window.__dbg&&(onset||r>th))window.__dbg.push(['t',+t.toFixed(2),+r.toFixed(4),+flux.toFixed(2),onset?'ON':'']);
+  if(onset){if(prevP&&!cmHist.length)cmHist=[prevP];cmPre=cmHist.length?cmHist.reduce((a,x)=>{x.forEach((v,k)=>a[k]+=v/cmHist.length);return a;},new Float32Array(P.length)):new Float32Array(P.length);cmPost=new Float32Array(P.length);cmPostN=0;cmOn=t;cmPeak=r;}
+  else if(!cmOn){cmHist.push(P);if(cmHist.length>2)cmHist.shift();}
+  if(cmOn){const el=t-cmOn;cmPeak=Math.max(cmPeak,r);
+    if(el>.07&&el<.34){P.forEach((v,k)=>cmPost[k]+=v);cmPostN++;}
+    if(el>=.34||(el>.12&&r<cmPeak*.08)){const post=cmPost.map(v=>cmPostN?v/cmPostN:0),pre=cmPre,dec=r<cmPeak*.08&&el<.34;cmOn=0;cmHist=[];
+      if(cmMode==='ss')ssEval2(post,pre,dec);else if(cmMode==='qc')qcEval2(post);}}
+  const m=$('#ckLvl');if(m)m.style.width=Math.min(100,r/(th*8)*100)+'%';
+}
+/* מצב 1: מיתר אחרי מיתר */
+function ssBegin(){cmList=cmC.f.map((f,i)=>f>=0?i:-1).filter(i=>i>=0);cmIdx=0;cmRes=[];cmOn=0;cmHist=[];cmMode='ss';ssPaint();}
+function ssPaint(msg,cls){
+  const i=cmList[cmIdx];
+  $('#ckStr').innerHTML=cmC.f.map((f,k)=>{const r=cmRes.find(x=>x.i===k);const st=f<0?'x':r?(r.ok?'ok':'bad'):k===i?'cur':'';
+    return `<div class="ck ${st}"><b>${SN[k]}</b><small>${f<0?'לא מנגנים':r?(r.ok?'נקי':'לתקן'):k===i?'עכשיו':''}</small></div>`;}).join('');
+  if(cmIdx>=cmList.length){const bad=cmRes.filter(x=>!x.ok);
+    $('#ckBig').textContent=bad.length?`${cmRes.length-bad.length} מתוך ${cmRes.length} מיתרים נקיים`:'האקורד נקי!';$('#ckBig').className='ckbig '+(bad.length?'near':'ok');
+    $('#ckMsg').innerHTML=bad.length?bad.map(x=>`<div>• ${esc(x.msg)}</div>`).join(''):'כל המיתרים נשמעים נכון. עכשיו נסו בפריטה אחת – "בדיקה מהירה".';
+    if(!bad.length){S.ckOk=(S.ckOk||0)+1;S.ckDone=S.ckDone||{};S.ckDone[cmC.k]=1;save();}
+    $('#ckGo').hidden=false;cmMode=null;return;}
+  const f=cmC.f[i];
+  $('#ckBig').textContent=`נגנו ${strName(i)} לבד`;$('#ckBig').className='ckbig';
+  $('#ckMsg').innerHTML=msg?`<span class="${cls||''}">${esc(msg)}</span>`:(f===0?'מיתר פתוח – רק לוודא שאף אצבע לא נוגעת בו.':`אצבע ${cmC.g[i]||''} על פרט ${f}. מחכה לצליל…`);
+}
+function ssEval2(post,pre,dec){
+  const i=cmList[cmIdx];if(i==null)return;const bin=cmBin(),D=post.map((v,k)=>Math.max(0,v-(pre?pre[k]:0)*1.1));
+  let bf=-1,bs=0,tot=0;const dd=[];for(let fr=0;fr<=12;fr++){const v=sal(D,bin,OPEN[i]+fr);dd.push(v.toFixed(3));tot+=v;if(v>bs){bs=v;bf=fr;}}if(window.__dbg)window.__dbg.push(['ss',i,'best',bf,dd.join(',')]);
+  const exp=cmC.f[i];let ok=false,msg='';
+  if(dec||!bs||bs<tot*.12){msg=`${strName(i)} נשמע חנוק ונעלם מהר – אצבע שכנה כנראה נוגעת בו. מקשתים את האצבעות ולוחצים עם קצה האצבע.`;}
+  else if(bf===exp||(exp===0&&bf===12)||(exp===12&&bf===0))ok=true;
+  else if(bf===0)msg=`${strName(i)} נשמע פתוח – האצבע לא לוחצת עליו מספיק (או נמצאת על מיתר אחר).`;
+  else if(exp===0)msg=`${strName(i)} צריך להיות פתוח, אבל נשמע פרט ${bf} – אצבע נוגעת בו.`;
+  else msg=`${strName(i)}: נשמע פרט ${bf} במקום פרט ${exp} – ${bf>exp?'האצבע רחוקה מדי (לכיוון גוף הגיטרה)':'האצבע קרובה מדי לראש הגיטרה'}.`;
+  cmRes=cmRes.filter(x=>x.i!==i);cmRes.push({i,ok,msg:msg||`${strName(i)} נקי`});
+  if(ok){ssPaint('נקי!','ok');cmBusy=true;setTimeout(()=>{cmBusy=false;cmIdx++;cmOn=0;cmHist=[];ssPaint();},700);}
+  else ssPaint(msg,'far');
+}
+/* מצב 2: בדיקה מהירה בפריטה אחת */
+function qcBegin(){cmMode='qc';cmOn=0;cmHist=[];$('#ckStr').innerHTML='';$('#ckBig').textContent=`פרטו ${cmC.n} פעם אחת ותנו לו לצלצל`;$('#ckBig').className='ckbig';$('#ckMsg').textContent='בלי דיסטורשן זה מדויק יותר.';}
+function qcEval2(post){
+  const notes=multiPitch(post,cmBin());if(window.__dbg)window.__dbg.push(['notes',notes.map(n=>NOTES[n.m%12]+(Math.floor(n.m/12)-1)+':'+n.s.toFixed(2)).join(' ')]);if(!notes.length){$('#ckMsg').textContent='לא נשמע ברור. מנסים שוב, קרוב יותר לטלפון.';return;}
+  const c=new Array(12).fill(0);notes.forEach(n=>{const pc=((n.m%12)+12)%12;c[pc]=Math.max(c[pc],n.s);});
+  const exp=uniq(cmC.f.map((f,i)=>f>=0?(OPEN[i]+f)%12:-1).filter(x=>x>=0)),pw=cmC.cat==='power';
+  const missing=exp.filter(pc=>c[pc]<.12),foreign=[...Array(12).keys()].filter(pc=>!exp.includes(pc)&&c[pc]>=(pw?.45:.25));
+  let best=null,bs=-9;for(let r=0;r<12;r++)[[0,4,7,''],[0,3,7,'m']].forEach(([a,b2,c2,q])=>{const set=[a,b2,c2].map(x=>(r+x)%12);let sc=0;for(let k=0;k<12;k++)sc+=set.includes(k)?c[k]:-.7*c[k];if(sc>bs){bs=sc;best=NOTES[r]+q;}});
+  const strsFor=pc=>cmC.f.map((f,i)=>f>=0&&(OPEN[i]+f)%12===pc?(6-i):null).filter(x=>x!=null).join(', ');
+  if(!missing.length&&!foreign.length){$('#ckBig').textContent='נקי!';$('#ckBig').className='ckbig ok';$('#ckMsg').textContent=`כל הצלילים של ${cmC.n} נשמעים, בלי צלילים זרים.`;S.ckOk=(S.ckOk||0)+1;save();return;}
+  $('#ckBig').textContent='כמעט';$('#ckBig').className='ckbig near';
+  const lines=[];
+  foreign.forEach(pc=>lines.push(`נשמע צליל ${pcName(pc)} שלא שייך ל-${cmC.n} – אולי אצבע בפרט לא נכון, או מיתר שמסומן x.`));
+  missing.forEach(pc=>lines.push(`חסר הצליל ${pcName(pc)} (מיתר ${strsFor(pc)}) – כנראה מושתק או שהאצבע במקום אחר.`));
+  if(foreign.length&&best&&best!==cmC.n&&!pw)lines.push(`בפועל זה נשמע כמו ${best}.`);
+  lines.push('לבדיקה מדויקת של כל מיתר: "מיתר אחרי מיתר".');
+  $('#ckMsg').innerHTML=lines.map(l=>`<div>• ${esc(l)}</div>`).join('');
+}
+function openCheck(k,mode){
+  cmC=CH[k];if(!cmC)return;
+  $('#sheet').innerHTML=`<div class="hd"><div><h3>${esc(cmC.n)}</h3><div class="he">בדיקה במיקרופון</div></div><button class="x" data-close aria-label="סגור">×</button></div>
+  <div class="chips" style="margin:8px 0"><button class="chip" data-ckm="ss" aria-pressed="${mode==='ss'}">מיתר אחרי מיתר</button><button class="chip" data-ckm="qc" aria-pressed="${mode==='qc'}">בדיקה מהירה</button></div>
+  <div class="ckwrap"><div style="max-width:150px">${diag(cmC)}</div><div class="ckstr" id="ckStr" dir="ltr"></div></div>
+  <div class="ckbig" id="ckBig"></div><div class="ckmsg" id="ckMsg"></div>
+  <div class="cklvl"><i id="ckLvl"></i></div><div class="tip" style="text-align:center">עוצמת קלט</div>
+  <button class="big" id="ckGo" hidden style="margin-top:10px">בדוק שוב</button>
+  <label class="sw"><input type="checkbox" id="ckSens"${S.rsens?' checked':''}> רגישות גבוהה (חשמלית בלי מגבר)</label>`;
+  $('#modal').hidden=false;
+  $('#ckSens').addEventListener('change',e=>{S.rsens=e.target.checked;save();});
+  $('#ckGo').addEventListener('click',()=>{$('#ckGo').hidden=true;mode==='ss'?ssBegin():qcBegin();});
+  cmStart().then(ok=>{if(!ok)return;mode==='ss'?ssBegin():qcBegin();});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-check]');if(b){openCheck(b.dataset.check,b.dataset.mode||'ss');return;}
+  const m=e.target.closest('[data-ckm]');if(m&&cmC){openCheck(cmC.k,m.dataset.ckm);}
+});
+window.__ck={start:(k,m)=>openCheck(k,m),res:()=>cmRes,mode:()=>cmMode};
 
 /* ---------- גיבוי ---------- */
 $('#bkOut').addEventListener('click',()=>{
